@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xuyên Việt board game</title>
+<meta name="description" content="Portfolio project page for Xuyên Việt (Check-in Việt Nam), a Vietnamese travel party card game. A 3D game table on a street in Hội An seen from above. Click the table to zoom in, then open the Travel Blogger, Check-in, Action and Tour Event cards as 3D mockups with English descriptions, plus the sales pitch and the rulebook as flipping books.">
+<style>
+@font-face{font-family:Barriecito;src:url(../exhibition-2026/barriecito.woff2) format("woff2");font-display:swap}
+@font-face{font-family:CourierN;src:url(../exhibition-2026/courier-new.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#2a1a10;--paper:#fff9e6;--yel:#ffd21e;--org:#e8501c;--sky:#a5ebf4;--red:#d92032;--grn:#c3ea55}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#e9c98f;color:var(--ink);font:16px/1.5 CourierN,"Courier New",monospace;overflow:hidden}
+h1,h2,h3{font-family:Barriecito,cursive;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p,ul,ol{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;background:var(--paper);border:1px solid var(--ink);padding:8px 16px;transition:background .15s,transform .15s}
+button:hover{background:var(--yel)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;background:var(--paper)}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#stage.drag{cursor:grabbing}#stage.hit{cursor:pointer}
+
+#title{padding:18px 22px;background:var(--paper)}
+#title{position:fixed;left:24px;top:22px;width:min(330px,calc(100vw - 230px));pointer-events:none;transform:rotate(-1.6deg);transition:opacity .4s,transform .4s;border:1px solid var(--ink);box-shadow:5px 6px 0 #2a1a1038}
+#title h1{font-size:clamp(36px,4.6vw,56px);color:var(--org)}
+#title p{margin-top:8px;font-size:15px;line-height:1.42}
+#top{position:fixed;right:22px;top:22px;display:grid;grid-template-columns:auto auto;gap:10px;z-index:3}
+#top button{grid-row:1}#toAbout,#toPitch,#toRules{grid-column:2}#top #toPitch{grid-row:2;background:var(--sky)}#top #toRules{grid-row:3;background:var(--grn)}#toAbout{background:var(--yel)}
+#top button:hover{background:#fff}
+#foot{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 16px}
+#foot button{pointer-events:auto}
+#hint{background:var(--paper);padding:3px 14px;font-size:14px;text-align:center}
+#toTable{font:26px/1 Barriecito,cursive;background:var(--org);color:#fffbe9;padding:14px 32px 16px;box-shadow:4px 5px 0 #2a1a1055}#toTable:hover{background:var(--red);transform:rotate(-2deg) scale(1.04)}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#chips button{padding:8px 13px}
+#chips button:nth-child(1){background:#fff}#chips button:nth-child(2){background:var(--sky)}#chips button:nth-child(3){background:#ffc27a}#chips button:nth-child(4){background:#ffc0e2}#chips button:nth-child(5){background:var(--yel)}#chips button:nth-child(6){background:var(--grn)}#chips button:hover{background:#fff;transform:translateY(-3px)}
+#tip{position:fixed;left:0;top:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s;background:var(--ink);color:#fff9e6;padding:5px 12px;font-weight:700;white-space:nowrap}
+#tip.on{opacity:1}
+#toRoom,#chips{display:none}
+[data-view=table] #toRoom{display:block}[data-view=table] #chips{display:flex}[data-view=table] #toTable{display:none}[data-view=table] #hint{order:-1}
+[data-view=table] #title{opacity:0;transform:translateY(-14px)}
+[data-view=load] :is(#title,#top,#foot),[data-view=part] :is(#title,#top,#foot),[data-view=fly] #foot{opacity:0;visibility:hidden}
+
+.x{position:absolute;right:16px;top:16px;width:44px;height:44px;padding:0;font-size:26px;line-height:1;z-index:4}
+#part{position:fixed;inset:0;pointer-events:none;z-index:3;animation:in .45s}
+@keyframes in{from{opacity:0}}
+#part .x,#sheet,#arrows{pointer-events:auto}
+#sheet{position:absolute;right:0;top:0;bottom:0;width:min(420px,40vw);overflow:auto;padding:70px 30px 32px 34px;background:#fff9e6fa;border-left:1px solid var(--ink)}
+#sheet h2{font-size:clamp(32px,3.2vw,44px);margin:0 0 12px;color:var(--org)}
+#one{margin-top:18px;padding-top:16px;border-top:1px dashed var(--ink)}#one:empty{display:none}
+#one h3{font-size:29px;color:#0c6f80}#one h4{margin:5px 0 9px;font:700 16px/1.4 CourierN,monospace}
+#one small{display:table;margin-top:12px;font-size:14px;font-weight:700;background:var(--yel);padding:3px 9px}
+#facts{margin-top:16px}#facts:empty{display:none}
+ul,ol{padding-left:20px}li{margin:5px 0}
+#go{margin-top:22px}
+#regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}#regs button{padding:6px 10px;font-size:14px}
+#regs [data-reg=n]{--c:#fff}#regs [data-reg=w]{--c:#b5df5a}#regs [data-reg=s]{--c:#8fdcf2}#regs [data-reg=a]{--c:#ff9a94}#regs [data-reg=h]{--c:#ffd84d}#regs button{background:var(--c)}#regs [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+#arrows{position:absolute;left:0;right:min(420px,40vw);bottom:20px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:0 10px}
+#arrows span{min-width:92px;text-align:center;background:var(--paper);padding:9px 8px}
+#lucky{background:var(--org);color:#fffbe9;font-weight:700}#lucky:hover{background:var(--red)}
+#stamp{position:absolute;left:calc((100% - min(420px,40vw))/2 + 5vh);top:14vh;font:clamp(34px,5vw,62px)/1 Barriecito,cursive;color:var(--red);border:3px solid var(--red);padding:.18em .42em .26em;opacity:0;transform:rotate(-13deg);background:#fff9e6e8}
+#stamp.pose{color:#0c6f80;border-color:#0c6f80;transform:rotate(9deg)}
+#stamp.on{animation:st 2s forwards}#stamp.pose.on{--q:9deg}
+@keyframes st{0%{opacity:0;transform:rotate(var(--q,-13deg)) scale(2.4)}12%{opacity:1;transform:rotate(var(--q,-13deg)) scale(.95)}18%,75%{opacity:1;transform:rotate(var(--q,-13deg)) scale(1)}100%{opacity:0;transform:rotate(var(--q,-13deg)) scale(1)}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}#flash.on{animation:fl .5s ease-out}
+@keyframes fl{from{opacity:.55}to{opacity:0}}
+.pitch #partA,.pitch #sheet>h2{display:none}.pitch #one{border:0;margin-top:0;padding-top:0}.pitch #one h3{color:var(--org);font-size:32px}
+#one p+p,#one p+ul,#one ul+p,#one ol+p,#one p+ol{margin-top:12px}#one ul,#one ol{margin:8px 0 0}
+#one .big,#one h5{font:400 24px/1.15 Barriecito,cursive;color:#0c6f80;margin:20px 0 8px}
+#one .pg{margin:20px 0 8px;padding:2px 9px;display:table;background:var(--sky);font-weight:700;font-size:13px}
+
+#about{position:fixed;inset:0;overflow:auto;z-index:5;background:var(--paper)}
+#about>.x{position:fixed}
+.sky{height:min(44vh,400px);background:var(--sky);display:grid;place-items:center;border-bottom:1px solid var(--ink);position:relative;overflow:hidden}
+.sky::before,.sky::after{content:"";position:absolute;width:46vw;height:46vw;border-radius:50%;background:var(--yel);left:-20vw;bottom:-30vw}.sky::after{background:var(--grn);left:auto;right:-18vw;bottom:-33vw}
+.sky h2{margin:0!important;z-index:1}.sky img{width:min(600px,80vw);height:auto;display:block;transform:rotate(-3deg)}
+#about .in{max-width:1160px;margin:0 auto;padding:40px 28px 60px}
+#about h3{color:var(--org);font-size:29px;margin:0 0 10px}#about h2{font-size:clamp(32px,4.4vw,50px);margin:56px 0 22px;color:#0c6f80}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.cols>div>*+h3{margin-top:28px!important}.cols p+p{margin-top:12px}
+#line{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+#line button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}#line img{width:100%;border:1px solid var(--ink);margin-bottom:8px;transition:transform .2s;aspect-ratio:612/851}#line button:hover img{transform:rotate(-2deg) translateY(-6px)}#line button:hover b{color:var(--org)}
+.books{display:flex;gap:12px;flex-wrap:wrap}.books button:first-child{background:var(--sky)}.books button:last-child{background:var(--grn)}.books button:hover{background:var(--yel)}
+
+#load{position:fixed;inset:0;background:var(--sky);display:grid;place-items:center;z-index:8;transition:opacity 1s;text-align:center}
+#load.off{opacity:0;pointer-events:none}
+/* the suitcase: handle, shell that fills up as the files arrive (#bar), two straps with buckles, a paper label, two feet */
+.case{position:relative;width:min(400px,80vw);aspect-ratio:40/27;margin-top:44px;display:grid;place-items:center;transform:rotate(-2deg)}
+.case::before{content:"";position:absolute;left:50%;top:-40px;width:118px;height:56px;margin-left:-59px;border:11px solid var(--org);border-bottom:0;border-radius:24px 24px 0 0;outline:1px solid var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.case::after{content:"";position:absolute;inset:auto 13% -11px;height:12px;border:solid var(--ink);border-width:0 1px;background:linear-gradient(90deg,var(--ink) 34px,#0000 0 calc(100% - 34px),var(--ink) 0)}
+.case b{position:absolute;inset:0;border:1px solid var(--ink);border-radius:26px;background:var(--paper);overflow:hidden}
+.case b i{position:absolute;inset:auto 0 0;height:0;background:var(--yel);border-top:1px solid var(--ink);transition:height .3s}
+.case b::before{content:"";position:absolute;z-index:1;inset:0 17%;border:solid var(--ink);border-width:0 1px;background:linear-gradient(90deg,var(--org) 26px,var(--ink) 0 27px,#0000 0 calc(100% - 27px),var(--ink) 0 calc(100% - 26px),var(--org) 0)}
+.case b::after{content:"";position:absolute;z-index:1;inset:9px;border:1px dashed var(--ink);border-radius:18px;opacity:.55}
+.case p{position:relative;z-index:2;width:74%;padding:14px 12px;background:var(--paper);border:1px solid var(--ink);font:clamp(24px,6.4vw,32px)/1.1 Barriecito,cursive;color:var(--org);text-wrap:balance}
+
+@media(max-width:760px){
+  #title{left:12px;top:12px;width:calc(100vw - 196px);padding:12px 14px}#title h1{font-size:31px}#title p{font-size:13px}
+  #top{right:12px;top:12px;gap:8px}#top button{padding:6px 10px;font-size:14px}
+  #chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100vw;margin:0 -16px;padding:4px 16px;pointer-events:auto}#chips button{flex:none}
+  #sheet{width:100%;top:54%;padding:16px 18px 24px;border-left:0;border-top:1px solid var(--ink)}#sheet h2{padding-right:0}
+  #arrows{right:0;bottom:calc(46% + 8px);gap:6px}#arrows button{padding:6px 11px}#arrows span{min-width:80px}
+  #stamp{left:52%;top:9vh}
+  .cols{grid-template-columns:minmax(0,1fr)}#line{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#stamp.on{opacity:1}}
+
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body data-view="load">
+<canvas id="stage" tabindex="0" aria-label="A game table on a street in Hội An, seen from above. Click the table to come closer."></canvas>
+<div id="tip" aria-hidden="true"></div>
+
+<header id="title">
+  <h1>Xuyên Việt</h1>
+  <p>Check-in Việt Nam: a party card game that races across the country for the perfect photo. 3-5 players, 25-35 minutes.</p>
+</header>
+<nav id="top">
+  <button id="toRoom" type="button">Back up</button>
+  <button id="toAbout" type="button">About the game</button>
+  <button id="toPitch" type="button">Sales pitch</button>
+  <button id="toRules" type="button">Rulebook</button>
+</nav>
+<div id="foot">
+  <button id="toTable" type="button">Pull up a stool</button>
+  <p id="hint">Click the table to pull up a stool</p>
+  <div id="chips"></div>
+</div>
+
+<section id="part" role="dialog" aria-labelledby="partT" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div id="sheet">
+    <h2 id="partT"></h2>
+    <p id="partA"></p>
+    <div id="regs" role="group" aria-label="Regions" hidden></div>
+    <div id="one" aria-live="polite"></div>
+    <ul id="facts"></ul>
+    <p id="go"></p>
+  </div>
+  <div id="stamp" aria-hidden="true"></div>
+  <div id="arrows"><button id="prev" type="button" aria-label="Previous">←</button><span id="count"></span><button id="next" type="button" aria-label="Next">→</button><button id="flip" type="button">Flip</button><button id="lucky" type="button" hidden>Deal me a blogger</button></div>
+</section>
+
+<section id="about" role="dialog" aria-label="About the game" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div class="sky"><h2><img data-pic="title" alt="Check-in Việt Nam" width="1200" height="453"></h2></div>
+  <div class="in">
+    <div class="cols" id="cols"></div>
+    <h2>What is in the box</h2>
+    <div id="line"></div>
+    <h2>Read the books</h2>
+    <p class="books"><button type="button" data-part="pitch">Sales pitch</button><button type="button" data-part="rulebook">Rulebook</button></p>
+  </div>
+</section>
+
+<div id="flash" aria-hidden="true"></div>
+<div id="load"><div class="case"><b><i id="bar"></i></b><p id="loadT">Packing the suitcase</p></div></div>
+<script src="../about/about.js" data-project="xuyen-viet"></script>
+<script>
+// All words on the page. English translations of the Vietnamese card texts sit next to the original names.
+const GAME = {
+  overview: [['Category', 'Party and family card game'], ['Players', '3-5'], ['Age', '10+'], ['Length', '25-35 minutes']],
+  title: 'Six check-ins to glory',
+  story: 'You are a travel blogger on the loose in Vietnam, and so is everybody else at the table. Each of you has a secret travel style. Collect exactly 6 check-ins that fit it, from terraced fields in the clouds to a bowl of bún bò in Huế, and you win on the spot.',
+  twist: 'The catch: everyone draws from the same deck. The one card you still need may already be lying in front of someone else, and they have no idea it is worth stealing.',
+  call: 'Will you wait for luck, or take a chance and fight for it?',
+  shout: ['“Check-in!” when you play a destination', '“Pose!” when it is a pose card, and the whole table has to copy you', '“Police!” when you catch somebody breaking a rule'],
+  turn: ['Check in: play up to 2 check-in cards', 'Act: play up to 2 action cards, only 1 of them a tour event', 'Set Kèo: challenge a rival to swap check-ins, once per game', 'Draw 1 card, and your turn is over'],
+  win: ['6 check-ins in front of you', 'They match the places or types your blogger asks for', 'Their numbers add up to your blogger’s range'],
+};
+const REG = { n: 'Northern Highlands', w: 'Mekong Delta', s: 'Coast & Islands', a: 'Hội An', h: 'Imperial Huế' };
+// a check-in card: picture, Vietnamese name, English name, text, region, number, type
+const ci = (pic, vn, en, text, r, n, type) => [pic, vn, en, text, `${REG[r]}, number ${n}. ${{ f: 'Food.', p: 'Pose! The whole table has to copy it.', v: 'Scenery.' }[type]}`, r];
+// parts of the game: key, name on buttons, kind of 3D mockup, items [picture, Vietnamese name, English name, text, small line, group]
+const PARTS = [
+  { key: 'blogger', name: 'Travel Blogger', kind: 'card', back: 'back',
+    about: 'Your secret identity. Shuffle the 9 bloggers, deal 1 to each player, peek and keep it face down. It tells you which 6 check-ins win you the game. Five bloggers chase a favorite region, four chase a travel style.',
+    facts: ['9 cards, 1 per player', 'Turn yours sideways once you have used your Set Kèo'],
+    items: [
+      ['b1', 'Biển Gọi Là Đi', 'Answering the Call of the Sea', '3 Coast & Islands cards (blue) and 3 from any other regions.', 'The 6 numbers add up to 26-31'],
+      ['b2', 'Săn Mây Tây Bắc', 'Chasing Clouds in the Northwest', '3 Northern Highlands cards (white) and 3 from any other regions.', 'The 6 numbers add up to 17-22'],
+      ['b3', 'Miệt Vườn Thong Dong', 'Easygoing Mekong Wanderer', '3 Mekong Delta cards (green) and 3 from any other regions.', 'The 6 numbers add up to 21-24'],
+      ['b4', 'Phố Hội Không Vội', 'Slow Days in Hội An', '3 Hội An cards (red) and 3 from any other regions.', 'The 6 numbers add up to 21-24'],
+      ['b5', 'Mê Cố Đô', 'Falling for Imperial Huế', '3 Imperial Huế cards (yellow) and 3 from any other regions.', 'The 6 numbers add up to 21-24'],
+      ['b6', 'Ăn Trước Tính Sau', 'Eat First, Think Later', '3 food, 2 pose and 1 scenery card. Nobody plans well on an empty stomach.', 'The 6 numbers add up to 17-22'],
+      ['b7', 'Chiến Thần Tạo Dáng', 'Pose Master', '3 pose, 1 food and 2 scenery cards. The camera is always on.', 'The 6 numbers add up to 27-32'],
+      ['b8', 'Thấy Đẹp Là Dừng', 'Stop for the View', '4 scenery, 1 food and 1 pose card. This road trip takes a while.', 'The 6 numbers add up to 19-23'],
+      ['b9', 'Ăn Chơi Có Gu', 'Travel in Style', '2 food, 2 pose and 2 scenery cards. A bit of everything, done right.', 'The 6 numbers add up to 28-33']] },
+  { key: 'checkin', name: 'Check-in Cards', kind: 'card', back: 'back',
+    about: '35 real places, dishes and traditions from 5 regions of Vietnam. Play up to 2 per turn, and shout “Check-in!” or risk the Travel Police. Every card has a region (its color), a number from 1 to 7 and a type: food, pose or scenery.',
+    facts: [],
+    items: [
+      ci('c10', 'Ruộng bậc thang Mù Cang Chải', 'Mù Cang Chải Terraced Fields', 'More than 2,000 hectares of terraced rice fields. In the season when water pours in, the whole mountainside sparkles like a mirror of the sky.', 'n', 1, 'v'),
+      ci('c11', 'Thắng cố đỉnh đèo', 'Thắng Cố at the Top of the Pass', 'The Mông people slowly stew meat, bones and offal with about 12 fragrant forest spices.', 'n', 2, 'f'),
+      ci('c12', 'Khèn Mông', 'The Mông Khèn Pipe', 'The sound of the khèn follows the Mông through festivals, weddings and dates in the highlands.', 'n', 3, 'p'),
+      ci('c13', 'Thác Bản Giốc', 'Bản Giốc Waterfall', 'The Quây Sơn River pours over three tiers of limestone and forms one of the largest border waterfalls in the world.', 'n', 4, 'v'),
+      ci('c14', 'Thịt trâu gác bếp', 'Smoked Buffalo', 'Buffalo marinated with mắc khén pepper and dổi seeds, then smoked slowly above the kitchen fire. It is how the Thái people keep meat in the highlands.', 'n', 5, 'f'),
+      ci('c15', 'Múa xoè Thái', 'Xòe Dance of the Thái', 'On the UNESCO list since 2021. The further the circle of dancers opens, the further the joy spreads.', 'n', 6, 'p'),
+      ci('c16', 'Đỉnh Fansipan', 'Fansipan Peak', 'At 3,143 meters, Fansipan has earned its name, “the Roof of Indochina”. Up here the clouds lie right below your feet.', 'n', 7, 'v'),
+      ci('c17', 'Lẩu mắm bông điên điển', 'Fermented Fish Hotpot with Điên Điển Flowers', 'Fermented linh and sặc fish meet the yellow điên điển flowers of the flood season. Fragrant, strong and deeply Mekong.', 'w', 1, 'f'),
+      ci('c18', 'Khua mái chèo', 'Row the Boat', 'A single oar slips through canals and creeks and carries the people of the delta along their “roads” of water.', 'w', 2, 'p'),
+      ci('c19', 'Rừng tràm Trà Sư', 'Trà Sư Cajuput Forest', 'Trà Sư covers about 850 hectares. In the flood season duckweed paints the canals solid green, and white storks fill the sky.', 'w', 3, 'v'),
+      ci('c20', 'Cá lóc nướng trui', 'Straw-grilled Snakehead Fish', 'The fish keeps its scales, goes on a bamboo skewer and is buried in burning straw. Rustic, and very hard to resist.', 'w', 4, 'f'),
+      ci('c21', 'Đồng sen Tháp Mười', 'Tháp Mười Lotus Fields', 'From one lotus, the people of Đồng Tháp once created more than 200 dishes, drinks and local treats.', 'w', 5, 'v'),
+      ci('c22', 'Chợ nổi Cái Răng', 'Cái Răng Floating Market', 'Want to know what a boat sells? Look up at its “cây bẹo” pole. Whatever hangs there is for sale.', 'w', 6, 'v'),
+      ci('c23', 'Đờn ca tài tử', 'Đờn Ca Tài Tử Music', 'On the UNESCO list since 2013, this southern chamber music has as many as 20 founding pieces and 72 classical ones.', 'w', 7, 'p'),
+      ci('c24', 'Kéo lưới khơi', 'Haul the Net', 'The net only comes ashore when everyone pulls in time. Teamwork, fishing village edition.', 's', 1, 'p'),
+      ci('c25', 'Gỏi cá trích Phú Quốc', 'Phú Quốc Herring Salad', 'Fresh herring rolled in rice paper with grated coconut and herbs, then dipped in Phú Quốc fish sauce.', 's', 2, 'f'),
+      ci('c26', 'Rạn san hô Hòn Mun', 'Hòn Mun Coral Reef', 'Since 2001 Hòn Mun has been a pioneer of marine conservation, protecting its precious coral reefs.', 's', 3, 'v'),
+      ci('c27', 'Đảo ngọc Phú Quốc', 'Phú Quốc, the Pearl Island', 'More than half of Phú Quốc lies in a UNESCO biosphere reserve, where green forest meets a jewel of a sea.', 's', 4, 'v'),
+      ci('c28', 'Mực một nắng Phan Thiết', 'Phan Thiết One-sun Squid', 'Fresh squid dried for exactly one day of sun. The outside just firms up while the inside stays soft, sweet and full of the sea.', 's', 5, 'f'),
+      ci('c29', 'Vịnh Nha Trang', 'Nha Trang Bay', 'Since 2003 Nha Trang has been in the club of the most beautiful bays in the world.', 's', 6, 'v'),
+      ci('c30', 'Thổi tù và biển', 'Blow the Conch Horn', 'A large seashell becomes a horn that carries far. Many of these big shells are rare today.', 's', 7, 'p'),
+      ci('c31', 'Hô bài chòi', 'Call the Bài Chòi', 'Bài Chòi is a card game and a sung duel at once, called from one bamboo hut to the next. On the UNESCO list since 2017.', 'a', 1, 'p'),
+      ci('c32', 'Cao lầu Hội An', 'Hội An Cao Lầu Noodles', 'People in Hội An believe that good cao lầu noodles have to be made with water from the ancient Bá Lễ well.', 'a', 2, 'f'),
+      ci('c33', 'Sông Hoài đêm rằm', 'Hoài River on a Full Moon Night', 'On the 14th night of the lunar month the town dims its electric lights, and lanterns and candles light up the whole river.', 'a', 3, 'v'),
+      ci('c34', 'Bánh mì Hội An', 'Hội An Bánh Mì', 'A loaf packed with meat, pâté, herbs and rich sauce. A symphony of flavors you will not forget.', 'a', 4, 'f'),
+      ci('c35', 'Phố đèn lồng', 'Lantern Street', 'For more than 400 years, lanterns have helped Hội An tell the story of a trading port of many cultures.', 'a', 5, 'v'),
+      ci('c36', 'Tạo dáng đèn lồng', 'Strike a Lantern Pose', 'A bamboo frame, colored silk and skilled hands turned the lantern into the symbol of Hội An.', 'a', 6, 'p'),
+      ci('c37', 'Chùa Cầu Hội An', 'The Japanese Covered Bridge', 'A landmark so famous that it appears on Vietnam’s 20,000 đồng note.', 'a', 7, 'v'),
+      ci('c38', 'Bún bò Huế', 'Bún Bò Huế Noodle Soup', 'A bowl fragrant with lemongrass and rich with shrimp paste, with beef, pork hock and the famous Huế heat.', 'h', 1, 'f'),
+      ci('c39', 'Lăng Khải Định', 'Tomb of Khải Định', 'It took 11 years to build and is known for its porcelain and glass mosaics, fine enough to make you dizzy.', 'h', 2, 'v'),
+      ci('c40', 'Khép nón bài thơ', 'Tilt the Poem Hat', 'A poem and a view of Huế hide between two layers of leaves. They only appear when the hat tilts under the light.', 'h', 3, 'p'),
+      ci('c41', 'Cơm hến', 'Baby Clam Rice', 'Cold rice sounds simple, until it meets baby clams, shrimp paste, pork cracklings and herbs and turns into pure Huế.', 'h', 4, 'f'),
+      ci('c42', 'Lục cúng hoa đăng', 'Six Offerings Lantern Dance', 'A court dance with lotus lamps in the dancers’ hands, a wish for wisdom and peace.', 'h', 5, 'p'),
+      ci('c43', 'Cầu Tràng Tiền', 'Tràng Tiền Bridge', 'In more than 120 years it has collapsed and changed its name several times, and it still stands over the Perfume River.', 'h', 6, 'v'),
+      ci('c44', 'Ngọ Môn Đại Nội', 'Ngọ Môn Gate of the Imperial City', 'Built in 1833, Ngọ Môn is where Emperor Bảo Đại gave up the throne in 1945.', 'h', 7, 'v')] },
+  { key: 'action', name: 'Action Cards', kind: 'card', back: 'back',
+    about: 'Travel plans change, mostly because of your friends. Play up to 2 action cards per turn to steal, swap and shop. Travel Insurance is the one you can use when it is not your turn.',
+    facts: ['20 cards of 4 kinds, with numbers from 8 to 14'],
+    items: [
+      ['a45', 'Cướp hay gỡ', 'Steal or Take Back', 'Choose 1 of 2. Steal: take 1 check-in from the table of a player who has more check-ins than you. Take back: return 1 of your own check-ins to your hand.', 'Play on your turn. 8 cards'],
+      ['a53', 'Bảo hiểm du lịch', 'Travel Insurance', 'Only when someone plays a Steal card on you. Cancel it, and your check-in stays where it is. Then draw 1 random card from the thief’s hand, if there is one.', 'Reaction. 6 cards'],
+      ['a59', 'Dọn dẹp', 'Clean Up', 'Throw away 1-2 cards from your hand, then draw the same number again.', 'Play on your turn. 3 cards'],
+      ['a62', 'Chợ phiên săn hàng', 'Market Day Bargain Hunt', 'Turn over 3 cards from the deck as goods. Count “3, 2, 1!” and everyone points at one. If exactly 1 player points at a card, that player takes it. Cards with several fans, or none, are discarded.', 'Play on your turn. 3 cards']] },
+  { key: 'tour', name: 'Tour Event Cards', kind: 'card', back: 'back',
+    about: 'Whoever plays one becomes the Tour Leader, reads the card out loud and runs the challenge. Everybody has to join in, the leader too. Only 1 per turn, and that is plenty.',
+    facts: ['15 cards of 8 kinds, with numbers from 8 to 14'],
+    items: [
+      ['t65', 'Đổi tour phút chót', 'Last-minute Tour Swap', 'The Tour Leader picks any 2 players, maybe including themselves. The two swap their whole hands. Check-ins on the table and Travel Bloggers stay where they are.', 'A fresh start, wanted or not'],
+      ['t67', 'Tới giờ order', 'Time to Order', 'The Tour Leader orders 1 dish. Everyone has 5 seconds to repeat the whole order and add 1 new dish. Forget, mix up, repeat or run out of time and you lose. The Tour Leader draws 1 random card from the loser. A losing leader picks 1 card to throw away.', 'Memory'],
+      ['t69', 'Đổi vali', 'Suitcase Mix-up', 'Everyone picks 1 card from their hand and lays it face down. When all are ready, pass it to the player on your left. No cards means nothing to pass, but you still get one.', 'A surprise from your neighbor'],
+      ['t71', 'Chạy đua check-in', 'Check-in Race', 'The Tour Leader puts this card in the middle and counts “1, 2, 3!” On “3”, everyone slaps a hand on it. The Tour Leader draws 1 random card from the slowest. A slow leader picks 1 card to throw away.', 'Reflexes'],
+      ['t73', 'Đếm trạm cuối', 'Count to the Last Stop', 'The Tour Leader says “1”. In turn, everyone goes on with the next 1-3 numbers. Whoever has to say 31 gives the Tour Leader 1 random card. A leader who says 31 picks 1 card to throw away.', 'Quick math'],
+      ['t75', 'Đại hội tạo dáng', 'The Great Pose-off', 'The card shows 2 poses. On “3, 2, 1!” everyone strikes one of them, the Tour Leader too. Everyone in the smaller group throws away 1 card of their choice. A tie, or one shared pose, and nobody pays.', 'Read the crowd'],
+      ['t77', 'Còn cười là còn khổ', 'Laugh and You Suffer', 'The Tour Leader picks 2 players, who take turns asking each other questions. The only answer allowed is “Of course.” Laugh, say anything else or stay silent for 3 seconds and you lose. The winner draws 1 random card from the loser.', 'Poker face'],
+      ['t79', '3-2-1! Chỉ ai đây?', '3-2-1! Who Is It?', 'On “3, 2, 1!” everyone points at another player, never at themselves. The most wanted player skips the next turn and loses 1 random card. In a tie, nobody pays.', 'Friendship test']] },
+  { key: 'deck', name: 'The deck', kind: 'deck', back: 'back',
+    about: 'Everything except the bloggers is shuffled into one shared pile: 35 check-ins, 20 actions and 15 tour events. Everyone starts with 5 cards, and whoever traveled most recently goes first.',
+    facts: ['Before you draw, in any order: check in, act or try your Set Kèo', 'Draw 1 card and your turn is over', 'When the pile runs out, finish the round. The most valid check-ins win'],
+    items: [['back', '', 'The shared draw pile', '']] },
+  // the rulebook: Noah's 8 panels as a booklet. Each item is what lies open: the cover, three spreads, the back cover
+  { key: 'rulebook', name: 'Rulebook', kind: 'flip', about: '',
+    items: [
+      ['rb1', 'Check-in Việt Nam', 'Check-in Vietnam', `<p class="pg">Page 1</p><p><b>3-5 players, age 10+, 25-35 minutes</b></p><p class="big">“Check-in!” “Pose!” “Police!”</p><p>You are a Travel Blogger roaming all over Vietnam. Everyone has a secret travel style. The first player to complete exactly 6 check-ins that match their Blogger goal wins!</p><h5>1. Setup for 3-5 players</h5><ul><li>Shuffle the 9 <b>Travel Blogger</b> cards. Deal 1 to each player. Look at it in secret, then place it face down in front of you.</li></ul>`],
+      ['rb2', 'Chuẩn bị & Làm sao để thắng?', 'Setup & How to Win', `<p class="pg">Page 2, left</p><ul><li>Shuffle all other cards into <b>one shared deck</b>.</li><li>Everyone takes <b>5 cards</b> in hand.</li><li>The player who traveled most recently goes first, or play Rock Paper Scissors. Then play clockwise.</li></ul><p><b>Each check-in spot has:</b></p><ul><li><b>Region:</b> shown by the color of the card</li><li><b>Number:</b> 1-7, in the top left corner</li><li><b>Type:</b> food (cutlery), pose (camera) or scenery (pin)</li></ul><p><b>Example for a total of 17-22:</b> 1 + 2 + 2 + 4 + 5 + 7 = 21. That works!</p>
+<p class="pg">Page 3, right</p><h5>2. How do you win?</h5><p>Your Blogger tells you 2 things to complete:</p><ol><li>The right places or types to collect</li><li>The right total</li></ol><p>When you have <b>6 check-ins that meet both</b>, show your Blogger so the whole table can check.</p><p><b>All correct? You win right away!</b></p>`],
+      ['rb4', 'Mỗi lượt làm gì? & Tạo dáng!', 'What Happens on Your Turn? & Pose!', `<p class="pg">Page 4, left</p><h5>3. What happens on your turn?</h5><p><b>Before you draw</b>, you can do these in any order:</p><ol><li><b>Check-in:</b> play <b>up to 2 check-in spots</b> per turn. Shout <b>“Check-in!”</b> as you do. You cannot take back or swap a played check-in unless a game effect allows it.</li><li><b>Action:</b> play up to <b>2 cards per turn</b>, but at most <b>1 Tour Event</b>. You can choose from Steal, Clean Up, Market Day and Tour Event.</li><li><b>Set Kèo:</b> only <b>once in the whole game</b> for each player. Use it on any of your turns. It is up to your strategy!</li><li><b>Draw 1 card</b> from the shared deck. <b>Once you draw, your turn is over.</b></li></ol>
+<p class="pg">Page 5, right</p><h5>4. Pose!</h5><ul><li>Checking in with a <b>Pose</b> card? Shout <b>“Pose!”</b> and do the move on the card right away.</li><li>Everyone else has to copy it at once. You draw <b>1 random card</b> from the hand of the player who is <b>slowest or clearly gets it wrong</b>.</li><li>Cannot tell who was slowest? Nobody is punished.</li></ul><h5>5. Set Kèo: Odd or Even!</h5><p>Each player has only <b>1 Set Kèo in the whole game</b>, before drawing.</p><ul><li>You and your rival both need at least 1 check-in on the table, and your rival still needs cards in hand.</li><li>You choose <b>1 of their check-ins that you want</b>. They choose <b>1 of yours that they want</b>.</li><li>They place 1 card from their hand face down. They may tell the truth, lie or say nothing about its number.</li></ul>`],
+      ['rb6', 'Các lá hành động', 'The Action Cards', `<p class="pg">Page 6, left</p><ul><li>You guess <b>“Even!”</b> or <b>“Odd!”</b>, then turn the card over.</li></ul><p><b>Right:</b> the 2 check-ins change places. <b>Wrong:</b> nothing changes.</p><p>If the swap completes your exact 6 Blogger check-ins, <b>you win immediately!</b></p><ul><li>The face-down card goes back to their hand after it is shown.</li><li>A check-in swapped by Set Kèo does not trigger “Check-in!”, “Pose!” or any other effect.</li><li>Turn your Blogger sideways right after your Set Kèo to show that it is used.</li></ul><h5>6. The action cards</h5><p><b>Steal:</b> only from someone with more check-ins than you. Choose 1 of their check-ins and take it into your hand. If you still have a check-in left this turn, you can play the stolen card right away, if it fits your Blogger goal.</p><p><b>Travel Insurance:</b> use it the moment someone steals from you. The Steal is canceled, your check-in stays, and you draw 1 random card from the thief’s hand, if they have any.</p>
+<p class="pg">Page 7, right</p><p><b>Clean Up:</b> throw away 1-2 cards from your hand, then draw the same number.</p><p><b>Market Day Auction:</b> turn over cards from the shared deck until you find 1 check-in spot. Place it in the middle as the goods. Everyone can bid 1 check-in spot from their hand, face down. Then all bids are turned over together.</p><ul><li><b>The lowest number that appears exactly once wins.</b></li><li>Numbers that appear more than once are out. Look at the next lowest.</li></ul><p>The winner takes the goods, and all bids go back to their owners’ hands. No unique number? Discard the goods.</p><p><b>Tour Event:</b> whoever plays an Event card is the Tour Leader. The Tour Leader reads the card out loud and runs the challenge. All players take part, including the Tour Leader, unless the card says otherwise. Follow the card to find the winner, the loser or the reward.</p>`],
+      ['rb8', 'Cảnh sát! & Hết xấp bài thì sao?', 'Police! & What If the Deck Runs Out?', `<p class="pg">Page 8</p><h5>7. Police!</h5><p>Did someone break a rule? Shout <b>“Police!”</b> before the next action. If you are <b>right</b>, the mistake is fixed and you draw 1 random card from the offender’s hand. If you are <b>wrong</b>, there is no reward and play goes on. Watch out for:</p><ul><li>Forgetting to shout “Check-in!”</li><li>Checking in more often than allowed</li><li>Playing on after drawing</li><li>Stealing from someone with fewer check-ins</li><li>Using Set Kèo a second time</li><li>Not doing what an Event asks</li></ul><p>If a player shows 6 check-ins that do not match their Blogger goal, the win is canceled and that turn ends. The first Police to catch it takes any 1 of those check-ins into their hand. The player keeps their Blogger face up until the game ends.</p><h5>8. What if the deck runs out?</h5><p>Finish the current round so that everyone has had the same number of turns. If nobody has won, each player puts together the largest set of check-ins that fits their Blogger. The most valid check-ins win. If it is a tie, fewer cards in hand wins. Still a tie? Share the win.</p>`]] },
+  // the pitch deck: Vietnamese slides as pages, English words from the English slides of the same deck
+  { key: 'pitch', name: 'Sales pitch', kind: 'flip', about: '',
+    items: [
+      ['s0', 'Chỉ còn 1 nơi check-in nữa là bạn thắng', 'One Check-in Away from Winning', `<p>Created by Team HaHa</p><p>You only need <b>one more Check-in</b> to win...</p><p>But the final card you need is sitting right in front of someone else.</p><p class="big">Will you wait for luck... or take a chance and fight for it?</p><ul><li><b>Genre:</b> Party - Family Card Game</li><li><b>Age:</b> 10+</li><li><b>Players:</b> 3-5</li><li><b>Playtime:</b> 25-35 minutes</li></ul>`],
+      ['s1', '9 Blogger, 9 hành trình bí mật', '9 Bloggers, 9 Secret Journeys', `<p>With the same deck, everyone is chasing something different. <b>A card you don’t need... could be someone else’s final piece.</b></p><p>Every Blogger needs exactly 6 Check-ins that match both:</p><ol><li><b>Card pattern</b></li><li><b>Number target</b></li></ol><p class="big">4 Bloggers: “How do you travel?”</p><ul><li><b>Eat First, Think Later:</b> 3 Food, 2 Pose, 1 Scenery</li><li><b>Pose Master:</b> 3 Pose, 1 Food, 2 Scenery</li><li><b>Stop for the View:</b> 4 Scenery, 1 Food, 1 Pose</li><li><b>Travel in Style:</b> 2 Food, 2 Pose, 2 Scenery</li></ul><p class="big">5 Bloggers: “Where do you go?”</p><p>Each one chases a favorite region:</p><ul><li>Chasing Clouds in the Northwest</li><li>Easygoing Mekong Wanderer</li><li>Answering the Call of the Sea</li><li>Slow Days in Hội An</li><li>Falling for Imperial Huế</li></ul>`],
+      ['s2', 'Việt Nam không chỉ để ngắm, Việt Nam trở thành cách chơi', 'Vietnam Isn’t Just Something to See, Vietnam Becomes the Gameplay', `<p><b>35 check-in cards, 5 regions, 3 ways to experience Vietnam</b></p><p><b>5 regions:</b> Northern Highlands, Imperial Huế, Hội An Ancient Town, Coast & Islands, Mekong Delta</p><p class="big">1. Eat</p><p>Taste local favorites: Bún bò Huế, Cơm hến, Thắng cố, Cao lầu.</p><p class="big">2. Pose</p><p>Experience culture through movement: Đờn ca tài tử, Bài Chòi, Khèn Mông, Xoè Thái.</p><p class="big">3. Explore</p><p>Discover iconic places: Mù Cang Chải, Chùa Cầu, Ngọ Môn, Hòn Mun.</p><p><b>Culture doesn’t just live in the artwork.</b> Players have to interact with it.</p>`],
+      ['s3', 'Miền Núi Phía Bắc, Miền Tây Sông Nước, Biển Đảo', 'The Check-in Cards, Part 1', `<p class="big">Northern Highlands</p><p>Mù Cang Chải Terraced Fields, Thắng Cố at the Top of the Pass, The Mông Khèn Pipe, Bản Giốc Waterfall, Smoked Buffalo, Xòe Dance of the Thái, Fansipan Peak</p><p class="big">Mekong Delta</p><p>Fermented Fish Hotpot with Điên Điển Flowers, Row the Boat, Trà Sư Cajuput Forest, Straw-grilled Snakehead Fish, Tháp Mười Lotus Fields, Cái Răng Floating Market, Đờn Ca Tài Tử Music</p><p class="big">Coast & Islands</p><p>Haul the Net, Phú Quốc Herring Salad, Hòn Mun Coral Reef, Phú Quốc the Pearl Island, Phan Thiết One-sun Squid, Nha Trang Bay, Blow the Conch Horn</p>`],
+      ['s4', 'Hội An, Cố Đô Huế, Sự Kiện Tour, Hành Động', 'The Check-in Cards, Part 2, Tour Events and Actions', `<p class="big">Hội An</p><p>Call the Bài Chòi, Cao Lầu Noodles, Hoài River on a Full Moon Night, Hội An Bánh Mì, Lantern Street, Strike a Lantern Pose, The Japanese Covered Bridge</p><p class="big">Imperial Huế</p><p>Bún Bò Huế, Tomb of Khải Định, Tilt the Poem Hat, Baby Clam Rice, Six Offerings Lantern Dance, Tràng Tiền Bridge, Ngọ Môn Gate</p><p class="big">Tour Events</p><p>Last-minute Tour Swap, Time to Order, Suitcase Mix-up, Check-in Race, Count to the Last Stop, Travel Bingo, Laugh and You Suffer, Flash Shopping</p><p class="big">Actions</p><p>Travel Insurance, Market Day Auction, Steal, Clean Up</p>`],
+      ['s5', 'Một ván chơi, ba kiểu cao trào', 'One Game, Three Kinds of Peak Moments', `<p class="big">Pose: the whole table bursts out laughing</p><p>Play a Pose Check-in and shout <b>“POSE!”</b> Everyone has to copy it immediately. Too slow or clearly wrong, and you may lose a card.</p><p><b>Peak moment: reflexes + laughter</b></p><p class="big">Tour Events: the whole table gets shaken up</p><p>Some Tour Events test your <b>memory</b>. Some test your <b>reflexes</b>. Some make the whole table <b>swap or fight over cards</b>. You never know how the next Tour Event will turn your trip upside down.</p><p><b>Peak moment: surprise</b></p><p class="big">Set Kèo: one shot to flip the game</p><p>Each player gets only <b>one Set Kèo per game</b>. Choose a Check-in you want from another player. They choose one of yours. Your opponent places <b>a numbered card face down</b> and may tell the truth... or bluff. <b>Odd... or even?</b></p><p>Guess correctly and swap the chosen Check-ins.</p><p><b>Peak moment: reading the right player at the right time</b></p>`],
+      ['s6', 'Không tới lượt vẫn phải chơi', 'Even When It’s Not Your Turn, You’re Still Playing', `<p>Your own turn stays simple: <b>Check-in, Action, Draw 1.</b></p><p><b>But while someone else is playing...</b></p><p class="big">Pose</p><p>Someone plays a Pose Check-in? <b>The whole table reacts.</b></p><p class="big">Tour Event</p><p>A Tour Event appears? <b>The whole table joins in.</b></p><p class="big">Travel Police</p><p>Someone breaks a rule? <b>Anyone can call them out.</b></p><p><b>No real downtime.</b> Even when it isn’t your turn, you still have to <b>watch, listen and react.</b></p>`],
+      ['s7', 'Game đã xác nhận core experience và sẵn sàng mở rộng quy mô', 'The Core Experience Has Been Validated', `<p class="big">Feedback from the organizers’ playtest</p><ul><li>Fun, light, and easy to pick up</li><li>Smooth table flow without confusing players</li><li>Strong fit across all three categories: Card Game, Family Game, Cultural Theme</li></ul><p class="big">What do players remember after each game?</p><ul><li><b>Pose</b> for the laughs</li><li><b>Tour Events</b> for the unexpected moments</li><li><b>Set Kèo</b> for the comeback</li></ul><p class="big">Potential to grow</p><p><b>New regions:</b> Central Highlands, Hà Nội capital, Hồ Chí Minh City, Northeast Vietnam</p><p><b>New experiences:</b> Festivals, Street Food, Night Tours</p><p><b>Localization:</b> Check-in Thailand, Japan, Korea, Southeast Asia</p>`]] },
+];
+
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id), body = document.body;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const QUARTER = Math.PI / 2;
+/* Pictures, models and the sound come from three packed files (built by source/pack.py), so the page is only a few files. */
+const PACK = {}, waits = {};
+const pic = n => PACK[n] ? Promise.resolve(PACK[n]) : new Promise(ok => (waits[n] ||= []).push(ok));
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+const img = (n, alt) => `<img src="${PACK[n] || BLANK}" ${PACK[n] ? '' : `data-pic="${n}"`} alt="${alt}" tabindex="0">`;
+
+
+/* ---------- renderer ---------- */
+const canvas = $('stage');
+let gl;
+try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('loadT').textContent = 'This browser cannot show the 3D table'; $('load').classList.add('off'); openAbout(); throw e; }
+gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.autoClear = false; gl.setClearColor(0x14110d);
+const room = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, .1, 90);
+
+/* The sunlight is baked in Blender into one picture for the street and one for the table. */
+function baked(map, extra = {}, light = null, k = 1) {
+  const m = new THREE.MeshBasicMaterial({ map: map || null, toneMapped: false, ...extra }), lit = !!light;
+  m.userData.hot = { value: 0 };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { uHot: m.userData.hot, uL: { value: light }, uK: { value: k } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 luv;varying vec2 vL;').replace('#include <project_vertex>', '#include <project_vertex>\nvL=luv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vL;uniform float uHot,uK;uniform sampler2D uL;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${lit ? 'vec3 L=texture2D(uL,vL).rgb;vec3 c=diffuseColor.rgb*L*L*uK;' : 'vec3 c=diffuseColor.rgb;'}
+        c=mix(c,.7+.3*(1.-exp(-(c-.7)/.3)),step(.7,c)); // soft highlights
+        diffuseColor.rgb=c*(1.+uHot*.22)+uHot*vec3(.05,.035,0.);`);
+  };
+  m.customProgramCacheKey = () => 'xv' + lit;
+  return m;
+}
+
+/* ---------- loading ---------- */
+const texs = {};
+const blank = document.createElement('canvas'); blank.width = blank.height = 4; { const x = blank.getContext('2d'); x.fillStyle = '#fff9e6'; x.fillRect(0, 0, 4, 4); } // a card is plain paper until its picture is there
+// g: a picture for a model out of Blender (its rows run the other way, and it may repeat)
+function tex(n, g = false) {
+  const id = n + (g ? '|g' : '');
+  if (!texs[id]) { const t = texs[id] = new THREE.Texture(); if (/^[bcat]\d/.test(n)) { t.image = blank; t.needsUpdate = true; } pic(n).then(u => { const m = new Image(); m.onload = () => { if (t.image) t.dispose(); t.image = m; t.needsUpdate = true; }; m.src = u; }); if (g) { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.colorSpace = n.startsWith('l-') ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); }
+  return texs[id];
+}
+const PACK_HAS = new Set(["a45","a53","a59","a62","b1","b2","b3","b4","b5","b6","b7","b8","b9","back","c10","c11","c12","c13","c14","c15","c16","c17","c18","c19","c20","c21","c22","c23","c24","c25","c26","c27","c28","c29","c30","c31","c32","c33","c34","c35","c36","c37","c38","c39","c40","c41","c42","c43","c44","g-hat","g-street","l-street","l-table","rb1","rb2","rb3","rb4","rb5","rb6","rb7","rb8","s0","s1","s2","s3","s4","s5","s6","s7","t65","t67","t69","t71","t73","t75","t77","t79","title"]);
+const PICS = {"material":"g-street","back":"back","rb1":"rb1","hat":"g-hat","c10":"c10","c23":"c23","a62":"a62","b4":"b4","c31":"c31","c35":"c35","c40":"c40","b9":"b9","a59":"a59","t71":"t71","t75":"t75","b6":"b6","c41":"c41","t69":"t69","c12":"c12","a45":"a45","c24":"c24","c22":"c22","b7":"b7","c15":"c15","b8":"b8","c20":"c20","c28":"c28","c39":"c39","b3":"b3","c29":"c29","c11":"c11","c26":"c26","t67":"t67","c32":"c32","c19":"c19","c30":"c30","b5":"b5","t73":"t73","c14":"c14","t79":"t79","c16":"c16","c44":"c44","c21":"c21","c37":"c37","c25":"c25","c17":"c17","b1":"b1","t65":"t65","c36":"c36","c34":"c34","a53":"a53","c43":"c43","c42":"c42","c33":"c33","c27":"c27","c13":"c13","c38":"c38","c18":"c18","b2":"b2","t77":"t77"}, LIGHT = {"street":5.198,"table":1.851};
+const SIZES = {"room":410995,"start":4551880,"extra":3414796}, got = {};
+self.createImageBitmap = undefined; // makes the loader read its pictures through <img>, which the page's security rules allow
+const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function pack(k) {
+  const r = await fetch(k + '.json'); if (!r.ok) throw Error(k);
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[k] = Math.min(SIZES[k], n); if (k !== 'extra') $('bar').style.height = 100 * ((got.room || 0) + (got.start || 0)) / (SIZES.room + SIZES.start) + '%'; }
+  const j = JSON.parse(await new Blob(parts).text());
+  for (const [n, t] of Object.entries(j.pics || {})) { PACK[n] = URL.createObjectURL(new Blob([bytes(t)], { type: 'image/avif' })); waits[n]?.forEach(f => f(PACK[n])); delete waits[n]; }
+  document.querySelectorAll('img[data-pic]').forEach(m => { const u = PACK[m.dataset.pic]; if (u) { m.src = u; m.removeAttribute('data-pic'); } });
+  return j;
+}
+// A model is stored as differences between neighbouring numbers, split into byte rows and gzipped. This puts it back exactly.
+async function model({ gz, views }) {
+  const buf = await new Response(new Blob([bytes(gz)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), all = new Uint8Array(buf);
+  for (const [at, len, stride, size] of views) {
+    const rows = len / stride, out = new Uint8Array(len); for (let b = 0, k = at; b < stride; b++) for (let i = 0; i < rows; i++) out[i * stride + b] = all[k++];
+    const v = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[size](out.buffer), w = stride / size; for (let i = w; i < v.length; i++) v[i] += v[i - w];
+    all.set(out, at);
+  }
+  return (await new GLTFLoader().parseAsync(buf, '')).scene;
+}
+/* ---------- the sound of paper ---------- */
+const paper = { ctx: null, buf: null, wav: null,
+  async wake() { try { this.ctx ||= new (self.AudioContext || self.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); if (!this.buf && this.wav) { const w = this.wav; this.wav = null; this.buf = await this.ctx.decodeAudioData(w); } } catch { } },
+  // the recording has three moments: the corner lifts, the page swings over, the page lands
+  play(part, vol = 1) {
+    if (!this.buf || this.ctx.state !== 'running') return; const [at, len, slow] = { lift: [0, .068, .9], swing: [.07, .362, .62], land: [.432, .108, .95] }[part], a = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime, rate = slow * (.93 + Math.random() * .14), T = len / rate;
+    a.buffer = this.buf; a.playbackRate.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (2 + Math.random() * .5), t + .004); g.gain.setValueAtTime(vol * 2.2, t + T - .012); g.gain.linearRampToValueAtTime(0, t + T); a.connect(g).connect(this.ctx.destination); a.start(t, at, len); this.last = part; } };
+
+/* a camera shutter and a rubber stamp, made on the spot */
+function click2(at, len, freq, vol) { const a = paper.ctx, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = b.getChannelData(0), f = a.createBiquadFilter(), h = a.createGain(); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4; n.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8; h.gain.value = vol; n.connect(f).connect(h).connect(a.destination); n.start(a.currentTime + at); }
+function shutter() { paper.wake(); if (paper.ctx) { click2(.01, .035, 3200, .5); click2(.085, .05, 2100, .42); } if (calm) return; const f = $('flash'); f.classList.remove('on'); f.offsetWidth; f.classList.add('on'); }
+
+/* ---------- the table on the street ---------- */
+const PART = { b: 'blogger', c: 'checkin', a: 'action', t: 'tour' };
+const pieces = [], plane = new THREE.Group();
+function dress(o, light, k) {
+  o.traverse(m => { if (!m.isMesh) return; const n = m.material.name, a = m.material, g = m.geometry; if (g.attributes.uv1) { g.setAttribute('luv', g.attributes.uv1); g.deleteAttribute('uv1'); }
+    const t = PICS[n] && tex(PICS[n], true); g.computeBoundingBox(); const b = g.boundingBox, held = /^[bcat]\d+$/.test(n) && (b.max.y - b.min.y) * m.scale.y > .2; // cards in a hand show both sides, so they take an even light
+    m.material = held ? baked(t, { side: THREE.DoubleSide, color: 0xd8d0c2 }) : baked(t || null, { side: THREE.DoubleSide, color: t ? 0xffffff : a.color }, light, k); });
+}
+function addStreet(g) { dress(g, tex('l-street', true), LIGHT.street); room.add(g); }
+function addPieces(g) {
+  dress(g, tex('l-table', true), LIGHT.table); room.add(g); g.updateMatrixWorld(true);
+  for (const o of [...g.children]) { const m = o.name.match(/^p_([a-z]+)(\d*)/); if (!m) continue; const part = PART[m[1]] || m[1]; pieces.push({ o, part, item: m[2] ? m[1] + m[2] : null, y: o.position.y, hot: 0, mats: (() => { const a = []; o.traverse(q => q.isMesh && a.push(q.material)); return a; })() }); }
+}
+/* a paper plane circles over the table. It carries the story of the game. */
+const trail = [], shade = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .38 }));
+function addPlane() {
+  const tri = (p, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, toneMapped: false })); };
+  const N = [0, 0, -.78], T = [0, 0, .5], K = [0, -.24, .46], L = [-.52, .07, .56], R = [.52, .07, .56], l = [-.07, .03, .5], r = [.07, .03, .5];
+  plane.add(tri([N, L, l], 0xffffff), tri([N, r, R], 0xf3ead6), tri([N, l, K], 0xd9cbb0), tri([N, K, r], 0xc9b999)); const e = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x2a1c12 })); e.geometry.setAttribute('position', new THREE.Float32BufferAttribute([N, L, L, l, N, R, R, r, N, l, N, r].flat(), 3)); plane.add(e); room.add(plane);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(5px)'; x.fillStyle = '#3a1c08'; x.beginPath(); x.moveTo(64, 12); x.lineTo(106, 108); x.lineTo(64, 96); x.lineTo(22, 108); x.fill(); shade.material.map = new THREE.CanvasTexture(c); shade.rotation.order = 'YXZ'; shade.renderOrder = 2; room.add(shade);
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.05, .17), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.rotation.order = 'YXZ'; room.add(m); trail.push(m); }
+}
+const route = (t, v) => { const a = W / H, rx = a < 1 ? 1.9 : Math.min(4.7, 2.6 * a), s = t * .34; return v.set(Math.sin(s) * rx, 3 + Math.sin(s * 1.7) * .35, Math.sin(s * 2 + .6) * (a < 1 ? 4.6 : 2.5)); }, v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+function flyPlane(t, k) {
+  const on = k > .02; plane.visible = shade.visible = on; trail.forEach(m => m.visible = on); if (!on) return;
+  route(t, plane.position); route(t + .05, v1); plane.lookAt(v1); plane.rotateY(Math.PI); route(t + .5, v2); const bank = clamp(((v2.x - v1.x) * (v1.z - plane.position.z) - (v2.z - v1.z) * (v1.x - plane.position.x)) * 9, -.7, .7); plane.rotateZ(bank); plane.scale.setScalar(.8 * k);
+  shade.position.set(plane.position.x + .9, SHADE_Y(plane.position.x + .9, plane.position.z + .7), plane.position.z + .7); shade.rotation.set(-QUARTER, Math.atan2(-(v1.x - plane.position.x), -(v1.z - plane.position.z)), 0); shade.material.opacity = .34 * k;
+  trail.forEach((m, i) => { const q = t - .16 - i * .11; route(q, m.position); route(q + .02, v1); m.rotation.set(-QUARTER, Math.atan2(-(v1.x - m.position.x), -(v1.z - m.position.z)), 0); m.material.opacity = k * .95 * (1 - i / 26); });
+}
+const SHADE_Y = (x, z) => (Math.abs(x) < 3 && Math.abs(z) < 2.65 ? .02 : -3.2);
+
+/* ---------- where the camera stands ---------- */
+const TILT = rad(27), look = { x: 0, y: 0, tx: 0, ty: 0 }, pan = { x: 0, z: 0, k: 1, tx: 0, tz: 0, tk: 1 };
+let view = 'load', W = 1, H = 1, planeK = 0;
+const setView = v => { view = v; body.dataset.view = v; };
+const eul = new THREE.Euler(0, 0, 0, 'YXZ'), aim = new THREE.Vector3();
+function roomPose(o, t = 0) { // straight above the table, floating a little like a drone
+  const a = W / H; o.fov = 36; const h = Math.tan(rad(18)), d = Math.max(HOME.h / h, HOME.w / (h * a)), s = calm ? 0 : 1, x = look.x * .8 + s * Math.sin(t * .31) * .07, z = look.y * .6 + s * Math.cos(t * .23) * .07;
+  o.pos.set(x, d, z); o.q.setFromEuler(eul.set(-QUARTER + Math.atan2(z, d) * .75, 0, s * Math.sin(t * .17) * .006)); o.q.premultiply(qt.setFromAxisAngle(Zx, Math.atan2(x, d) * .75)); return o;
+}
+const HOME = { h: 4.7, w: 3.6 }, qt = new THREE.Quaternion(), Zx = new THREE.Vector3(0, 0, 1);
+function tablePose(o) {
+  const a = W / H; o.fov = a < .8 ? 50 : 36; const t = Math.tan(rad(o.fov) / 2), d = Math.max(2.3 / t, (a < .8 ? 1.9 : 2.75) / (t * a)) / pan.k;
+  o.pos.set(pan.x + TX.x, d * Math.cos(TILT), pan.z + TX.z + d * Math.sin(TILT)); o.q.setFromEuler(eul.set(-QUARTER + TILT, 0, 0)); return o;
+}
+const preload = () => { for (const p of PARTS) if (p.kind === 'card') p.items.forEach(t => tex(t[0])); tex('back'); };
+const TX = { x: 0, z: .42 };
+const pose = () => ({ pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 30 }), now = pose(), A = pose(), B = pose();
+let fly = null;
+function go(to) {
+  tip(''); if (to === view || view === 'fly') return;
+  A.pos.copy(now.pos); A.q.copy(now.q); A.fov = now.fov; if (to === 'table') Object.assign(pan, { x: 0, z: 0, k: 1, tx: 0, tz: 0, tk: 1 }); fly = { to, t: 0 }; setView('fly');
+  $('stage').ariaLabel = to === 'table' ? 'The table up close. Click a card to open it.' : 'A game table on a street in Hội An, seen from above. Click the table to come closer.';
+}
+function moveCam(dt, t = 0) {
+  const s = 1 - Math.exp(-dt * 9), s2 = 1 - Math.exp(-dt * 2.5); look.x = lerp(look.x, look.tx, s2); look.y = lerp(look.y, look.ty, s2); pan.x = lerp(pan.x, pan.tx, s); pan.z = lerp(pan.z, pan.tz, s); pan.k = lerp(pan.k, pan.tk, s);
+  if (fly) { fly.t = calm ? 1 : Math.min(1, fly.t + dt / 1.9); const e = ease(fly.t); (fly.to === 'table' ? tablePose : roomPose)(B, t); now.pos.lerpVectors(A.pos, B.pos, e); now.q.slerpQuaternions(A.q, B.q, e); now.fov = lerp(A.fov, B.fov, e);
+    if (fly.t === 1) { if (fly.to === 'table') preload(); setView(fly.to); fly = null; hint(); } }
+  else if (view !== 'part') (view === 'table' ? tablePose : roomPose)(now, t);
+  planeK = lerp(planeK, view === 'room' || fly?.to === 'room' ? 1 : 0, 1 - Math.exp(-dt * 5));
+  cam.position.copy(now.pos); cam.quaternion.copy(now.q); if (cam.fov !== now.fov || cam.aspect !== W / H) { cam.fov = now.fov; cam.aspect = W / H; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
+}
+const touch = matchMedia('(pointer:coarse)').matches;
+function hint() { $('hint').textContent = view === 'table' ? (touch ? 'Tap a card to open it. Drag to move over the table.' : 'Click a card to open it. Scroll to zoom, drag to move.') : `${touch ? 'Tap' : 'Click'} the table to pull up a stool, or catch the paper plane`; }
+
+/* ---------- pointer ---------- */
+const ray = new THREE.Raycaster(), P = new THREE.Vector2(), fingers = new Map(), hitP = new THREE.Vector3(), tableBox = new THREE.Box3(new THREE.Vector3(-3.1, -.4, -2.75), new THREE.Vector3(3.1, .3, 2.75));
+let press = null, hover = null, pinch = 0, mouse = null;
+function pick(x, y) {
+  P.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(P, cam);
+  if (view === 'table') { const h = ray.intersectObjects(pieces.map(p => p.o), true)[0]; if (!h) return null; const p = pieces.find(p => { let o = h.object; while (o) { if (o === p.o) return 1; o = o.parent; } }); if (!p) return null; const q = PARTS.find(q => q.key === p.part), i = p.item && q.items.find(t => t[0] === p.item); return { piece: p, part: p.part, item: p.item, label: i ? i[2] : q.name }; }
+  if (view === 'room') { if (ray.ray.distanceToPoint(plane.position) < .75) return { key: 'plane', label: 'About the game' }; return ray.ray.intersectBox(tableBox, hitP) ? { key: 'table', label: 'Pull up a stool' } : null; }
+  return null;
+}
+function tip(t, x, y) { const e = $('tip'); e.classList.toggle('on', !!t); if (t) { e.textContent = t; e.style.transform = `translate(${clamp(x + 16, 8, W - e.offsetWidth - 8)}px,${clamp(y - 44, 8, H - 50)}px)`; } }
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); press = fingers.size === 1 ? { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, far: false } : null; pinch = 0; });
+canvas.addEventListener('pointermove', e => {
+  mouse = e.pointerType === 'touch' ? null : [e.clientX, e.clientY]; if (mouse && !press && view === 'room') { look.tx = e.clientX / W * 2 - 1; look.ty = e.clientY / H * 2 - 1; }
+  if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; return; }
+  if (!press) return; const dx = e.clientX - press.lx, dy = e.clientY - press.ly; press.lx = e.clientX; press.ly = e.clientY;
+  if (!press.far && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.far = true; canvas.classList.add('drag'); tip(''); }
+  if (!press.far) return;
+  if (view === 'room') { look.tx = clamp(look.tx - dx / W * 2.4, -1, 1); look.ty = clamp(look.ty - dy / H * 2.4, -1, 1); }
+  else if (view === 'table') { const k = 4.6 / H / pan.k, lim = Math.min(2.6, .35 + 2.4 * (pan.k - 1)) + (W / H < .8 ? 1.3 : 0); pan.tx = clamp(pan.tx - dx * k, -lim, lim); pan.tz = clamp(pan.tz - dy * k, -Math.min(lim, 1.8), Math.min(lim, 1.8)); }
+  else if (view === 'part') show.drag(dx, dy);
+});
+const up = e => { if (view === 'part') show.end(e.type === 'pointerup'); fingers.delete(e.pointerId); canvas.classList.remove('drag'); if (press && !press.far && e.type === 'pointerup') click(e.clientX, e.clientY); press = null; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { mouse = null; tip(''); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (view === 'room') { if (e.deltaY < -4) go('table'); return; } if (view === 'table' && pan.tk === 1 && e.deltaY > 30 && !fly) { wheelOut += e.deltaY; if (wheelOut > 260) { wheelOut = 0; go('room'); } return; } wheelOut = 0; zoom(Math.exp(-e.deltaY * .0014)); }, { passive: false });
+let wheelOut = 0;
+function zoom(f) { if (view === 'table') { pan.tk = clamp(pan.tk * f, 1, 3.4); if (pan.tk === 1) pan.tx = pan.tz = 0; } else if (view === 'part') show.zoom(f); }
+function click(x, y) {
+  if (view === 'part') return show.click(x, y);
+  const h = pick(x, y); if (!h) return;
+  if (view === 'table') openPart(h.part, h.item); else if (h.key === 'plane') openAbout(); else go('table');
+}
+canvas.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (d && view === 'room') { look.tx = clamp(look.tx - d[0] * .3, -1, 1); look.ty = clamp(look.ty - d[1] * .3, -1, 1); e.preventDefault(); }
+  if (e.key === 'Enter' && view === 'room') go('table');
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const z = document.querySelector('.zoom'); if (z) z.remove(); else if (!$('about').hidden) closeAbout(); else if (view === 'part') closePart(); else if (view === 'table') go('room'); }
+  if (view === 'part' && $('about').hidden && e.key === 'ArrowLeft') show.step(-1); if (view === 'part' && $('about').hidden && e.key === 'ArrowRight') show.step(1);
+});
+/* ---------- one part of the game, as a 3D mockup ---------- */
+const show = (() => {
+  const sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(28, 1, .1, 60), all = new THREE.Group(); sc.add(all); c.position.z = 9;
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xd9c7a8, 1.75)); const key = new THREE.DirectionalLight(0xfff6e6, 1.75); key.position.set(-3, 4, 7); sc.add(key);
+  const rim = new THREE.PointLight(0xffb060, 26, 0, 2); rim.position.set(5, -2, -2.5); sc.add(rim);
+  // blurred picture of the table behind the mockup
+  const rt = new THREE.WebGLRenderTarget(200, 112, { samples: 4 }), bg = new THREE.Scene(), bc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const bm = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: 'varying vec2 v;uniform sampler2D t;uniform float k;void main(){vec3 c=vec3(0.);float n=0.;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){float w=exp(-float(i*i+j*j)*.14);c+=texture2D(t,v+vec2(float(i),float(j)*1.7)*.005).rgb*w;n+=w;}gl_FragColor=vec4(mix(c/n,mix(c/n*.8,vec3(.23,.62,.7),.5),k),1.);\n#include <colorspace_fragment>\n}' });
+  bg.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bm));
+  let part = null, items = [], i = 0, rot = { x: 0, y: 0, tx: 0, ty: 0 }, zm = { k: 1, tk: 1, x: 0, y: 0, tx: 0, ty: 0 }, born = 0, flipped = false, snap = false;
+  const art = o => new THREE.MeshLambertMaterial(o); // printed faces: no shine, so black stays black
+  const std = (o) => new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0, ...o });
+  function rounded(w, h, r, d) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -QUARTER, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, QUARTER); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, QUARTER, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, 1.5 * Math.PI);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); const p = g.attributes.position, uv = g.attributes.uv, nn = g.attributes.normal; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getX(k) + w / 2) / w, (p.getY(k) + h / 2) / h); return [g, s]; }
+  function slab(w, h, r, d, front, back, edge) { const g = new THREE.Group(), [geo, s] = rounded(w, h, r, d); g.add(new THREE.Mesh(geo, std({ color: edge })));
+    const f = new THREE.ShapeGeometry(s, 6), p = f.attributes.position, uv = f.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getX(k) + w / 2) / w, (p.getY(k) + h / 2) / h);
+    const F = new THREE.Mesh(f, art({ map: front })); F.position.z = d / 2 + .002; g.add(F); const K = new THREE.Mesh(f, typeof back === 'string' ? std({ color: back }) : art({ map: back })); K.rotation.y = Math.PI; K.position.z = -d / 2 - .002; g.add(K); return g; }
+  // cut-out boards are stacked from thin layers, so that they have an edge
+  function cutout(w, h, n, layers, th, edge) { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(w, h), t = tex(n); for (let k = 0; k < layers; k++) { const front = k === layers - 1, m = new THREE.Mesh(geo, std({ map: t, alphaTest: .5, color: front ? 0xffffff : edge, side: THREE.DoubleSide })); m.position.z = (k / (layers - 1) - .5) * th; g.add(m); } return g; }
+  const make = {
+    card: it => slab(2.42, 3.367, .1, .022, tex(it[0]), tex('back'), '#f4ead2'),
+    // the draw pile, a little messy, with one card sliding off the top
+    deck: () => { const g = new THREE.Group(), lay = new THREE.Group(), n = 34, rnd = k => Math.sin(k * 12.9898) * .5; lay.rotation.x = -1.02; g.add(lay); for (let k = 0; k < n; k++) { const c = slab(2.42, 3.367, .1, .03, tex('back'), tex('back'), k % 2 ? '#fbf4e2' : '#e3d3b0'); c.position.set(rnd(k) * .07, rnd(k + 9) * .07, k * .034); c.rotation.z = rnd(k + 5) * .05; lay.add(c); } const top = slab(2.42, 3.367, .1, .03, tex('back'), tex('c10'), '#fbf4e2'); lay.add(top); g.userData.top = top; g.userData.z = n * .034; lay.position.y = -.35; return g; },
+  };
+  /* The flipping book. One slide covers both pages of a spread. A turning leaf carries the right half of one slide and the left half of the next. */
+  const BH = 3.6, SEG = 28;
+  const half = (BW, side, back) => { const g = new THREE.PlaneGeometry(BW, BH, SEG, 1), p = g.attributes.position, uv = g.attributes.uv; for (let k = 0; k < p.count; k++) { const u = (p.getX(k) + BW / 2) / BW; p.setX(k, side < 0 && !back ? -u * BW : u * BW); uv.setX(k, side < 0 ? .5 - u * .5 : .5 + u * .5); } if (side < 0) g.index.array.reverse(); g.userData.s = Float32Array.from({ length: p.count }, (_, k) => Math.abs(p.getX(k)) / BW); return g; };
+  const book = (BW, soft) => {
+    const g = new THREE.Group(), page = () => art({}), L = new THREE.Mesh(half(BW, -1), page()), R = new THREE.Mesh(half(BW, 1), page()), F = new THREE.Mesh(half(BW, 1), page()), K = new THREE.Mesh(half(BW, -1, true), page());
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(BW * 2 + .16, BH + .16, .05), std({ color: 0xe0531f })); cover.position.z = -.15; g.add(cover); const spine = new THREE.Mesh(new THREE.PlaneGeometry(.1, BH), new THREE.MeshBasicMaterial({ color: 0x4a1a08 })); spine.position.z = -.12; g.add(spine);
+    const stack = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.BoxGeometry(BW - .06, BH, 1), std({ color: 0xf3e8cf })); m.position.x = s * (BW / 2 + .03); g.add(m); return m; });
+    const fold = new THREE.Mesh(new THREE.PlaneGeometry(.5, BH), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 1; const x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 64, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.5, 'rgba(0,0,0,.5)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 1); return new THREE.CanvasTexture(c); })() }));
+    g.add(L, R, F, K, fold); let at = 0, to = 0, a = 0, goal = 0, hold = false, late = false;                     // a: 0 = page lies right, 1 = page lies left
+    const n = () => part.items.length, map = (m, k, right) => { const pg = soft ? 2 * k + right : 0; if (soft && (pg < 1 || pg > 2 * n() - 2)) return; const t = tex(soft ? 'rb' + pg : 's' + k); if (soft) { t.repeat.x = 2; t.offset.x = -right; } const q = t.image ? t : null; late ||= !q; if (m.material.map !== q) { m.material.map = q; m.material.needsUpdate = true; } };
+    function lay() { const lo = Math.min(at, to), hi = Math.max(at, to); map(L, lo, 0); map(R, hi, 1); map(F, lo, 1); map(K, hi, 0); if (soft) { L.visible = stack[0].visible = lo > 0; R.visible = stack[1].visible = hi < n() - 1; fold.visible = lo > 0 && hi < n() - 1; cover.visible = spine.visible = false; } }
+    function bend(m, th, c, lift) { const p = m.geometry.attributes.position, s = m.geometry.userData.s; for (let k = 0; k < p.count; k++) { let x = 0, z = 0; const N = 14, d = s[k] * BW / N; for (let j = 0; j < N; j++) { const q = th + c * ((j + .5) / N * s[k] - .5); x += Math.cos(q) * d; z += Math.sin(q) * d; } p.setX(k, x); p.setZ(k, Math.max(z, 0) + lift); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+    return { g, reset(k) { at = to = k; if (soft) g.position.x = (k === 0 ? -.5 : k === n() - 1 ? .5 : 0) * BW; a = goal = 0; hold = false; lay(); }, get busy() { return at !== to; },
+      begin(k) { if (at !== to) this.finish(); if (k < 0 || k >= n() || k === at) return false; to = k; a = goal = to > at ? 0 : 1; lay(); goal = to > at ? 1 : 0; paper.play('lift'); return true; },
+      finish() { at = goal === (to > at ? 1 : 0) ? to : at; to = at; a = goal = 0; lay(); },
+      pull(q) { hold = true; a = to > at ? q : 1 - q; }, drop(yes) { hold = false; goal = (to > at) === yes ? 1 : 0; paper.play('swing', .8); return yes; },
+      frame(dt, t) { if (late) { late = false; lay(); } if (soft) g.position.x = lerp(g.position.x, (to === 0 ? -.5 : to === n() - 1 ? .5 : 0) * BW, calm ? 1 : 1 - Math.exp(-dt * 4)); const f = i / (n() - 1), z = soft ? [.008 + .035 * f, .008 + .035 * (1 - f)] : [.015 + .09 * f, .015 + .09 * (1 - f)]; stack.forEach((m, k) => { m.scale.z = z[k]; m.position.z = -.125 + z[k] / 2; }); L.position.z = -.12 + z[0]; R.position.z = -.12 + z[1]; fold.position.z = Math.max(L.position.z, R.position.z) + .012;
+        const turning = at !== to; F.visible = K.visible = turning; if (!turning) return; if (!hold) { a += Math.sign(goal - a) * Math.min(Math.abs(goal - a), calm ? 1 : dt * 1.25); if (a === goal) { paper.play('land'); this.finish(); F.visible = K.visible = false; return; } }
+        const e = hold ? a : a * a * (3 - 2 * a), th = e * Math.PI, c = Math.sin(th) * -1.15 * (to > at ? 1 : -1), lift = Math.max(L.position.z, R.position.z) + .004; bend(F, th, c, lift + .002 * (e < .5 ? 1 : -1)); bend(K, th, c, lift - .002 * (e < .5 ? 1 : -1)); } };
+  };
+  const books = { pitch: book(3.2), rulebook: book(2.546, true) }; let flipper = books.pitch;
+  make.flip = () => { flipper = books[part.key]; flipper.reset(i); if (part.key === 'pitch') part.items.forEach(t => tex(t[0])); else for (let k = 1; k < 9; k++) tex('rb' + k); return flipper.g; };
+  
+  function open(p, id) {
+    part = p; all.clear(); i = Math.max(0, p.items.findIndex(t => t[0] === id)); flipped = false; Object.assign(rot, { x: .1, y: -.5, tx: .04, ty: p.kind === 'flip' ? 0 : -.18 }); if (p.kind === 'flip') rot.tx = -.12; resetZoom(); zm.k = zm.tk; born = performance.now(); snap = true;
+    items = (p.kind === 'flip' ? [p.items[i]] : p.items).map((t, k) => { const g = new THREE.Group(), o = make[p.kind](t); g.add(o); g.userData = { o, k, flip: 0 }; all.add(g); return g; }); bm.uniforms.k.value = 0;
+  }
+  const small = () => W < 761;
+  const resetZoom = () => Object.assign(zm, { tk: 1, tx: 0, ty: 0 });
+  const cW = () => small() ? W : W - Math.min(420, W * .4), cH = () => small() ? H * .54 : H;
+  function frame(dt, t) {
+    const s = 1 - Math.exp(-dt * 7), w = cW(), h = cH(), age = calm ? 9 : (performance.now() - born) / 1000;
+    c.aspect = W / H; const need = { card: [3.5, 4.3], deck: [4.2, 4.1], flip: part.key === 'rulebook' ? [5.7, 4] : [6.9, 4] }[part.kind];
+    const vis = 2 * Math.tan(rad(c.fov) / 2), dist = Math.max(need[1] / (vis * (h - (small() ? 118 : 130)) / H), need[0] / (vis * w / H)); c.setViewOffset(W, H, (W - w) / 2, (H - h) / 2, W, H);
+    zm.k = lerp(zm.k, zm.tk, s); zm.x = lerp(zm.x, zm.tx, s); zm.y = lerp(zm.y, zm.ty, s); rot.x = lerp(rot.x, rot.tx, s); rot.y = lerp(rot.y, rot.ty, s);
+    c.position.set(zm.x, zm.y, dist / zm.k); c.updateProjectionMatrix(); bm.uniforms.k.value = Math.min(1, bm.uniforms.k.value + dt * 2.5);
+    const gap = need[0] * .82;
+    items.forEach((g, k) => { const d = part.kind === 'flip' ? 0 : k - i, a = Math.abs(d), near = d === 0; g.visible = a < 4;
+      const tx = Math.sign(d) * (gap * (a ? .95 : 0) + Math.max(0, a - 1) * gap * .42), tz = near ? 0 : -1.6 - a * .7, ry = near ? 0 : -Math.sign(d) * .62, q = snap ? 1 : s;
+      g.position.x = lerp(g.position.x, tx, q); g.position.z = lerp(g.position.z, tz, q); g.position.y = near ? Math.sin(t * 1.1) * .03 - Math.max(0, 1 - age * 1.8) ** 3 * 2.4 : lerp(g.position.y, 0, s); g.rotation.y = lerp(g.rotation.y, ry, q);
+      const u = g.userData; u.flip = lerp(u.flip, near && flipped ? Math.PI : 0, s); u.o.rotation.set(near ? rot.x : lerp(u.o.rotation.x, 0, s), (near ? rot.y + (calm || zm.tk > 1.2 ? 0 : Math.sin(t * .5) * .06) : 0) + u.flip, 0);
+      const T = u.o.userData.top; if (T) { const q = calm ? .25 : .5 - .5 * Math.cos(t * .9); T.position.set(q * 1.25, q * .12, u.o.userData.z + .02 + Math.sin(q * Math.PI) * .25); T.rotation.set(0, q * .25, -q * .16); } });
+    if (part.kind === 'flip') { items[0].rotation.y = 0; flipper.frame(dt, t); if (zm.tk > 1.2) rot.tx = rot.ty = 0; else rot.tx = -.12; }
+    snap = false;
+  }
+  function draw() { gl.render(bg, bc); gl.clearDepth(); gl.render(sc, c); }
+  function shot() { rt.setSize(Math.round(200 * Math.max(1, W / H)), Math.round(200 * Math.max(1, H / W))); gl.setRenderTarget(rt); gl.clear(); gl.render(room, cam); gl.setRenderTarget(null); }
+  return { open, frame, draw, shot, get i() { return i; }, get part() { return part; },
+    jump(k) { if (k === i) return; const d = Math.sign(k - i); i = k; flipped = false; resetZoom(); Object.assign(rot, { tx: .04, ty: -.18 }); items.forEach((g, j) => { if (Math.abs(j - i) < 4) g.position.x = (j - i) * 3 + d * 5; }); text(); },
+    step(n) { if (!part) return; if (part.kind === 'flip') { if (flipper.begin(clamp(i + n, 0, part.items.length - 1))) { paper.play('swing'); i += n; text(); } return; } i = (i + n + items.length) % items.length; flipped = false; resetZoom(); Object.assign(rot, { tx: .04, ty: -.18 }); paper.play('lift', .5); text(); }, flip() { if (part.kind === 'flip') { if (zm.tk > 1.2) resetZoom(); else { zm.tk = small() ? 2.6 : 1.7; zm.tx = small() ? -1.5 : -1.1; zm.ty = .5; } return; } flipped = !flipped; resetZoom(); },
+    get zoomed() { return zm.tk > 1.2; }, pull: null,
+    end(ok) { const p = this.pull; this.pull = null; if (!p || !p.on) return; const yes = flipper.drop(ok && p.q > .22); if (yes) { i += p.dir; text(); } },
+    drag(dx, dy) { if (part.kind === 'flip' && zm.tk <= 1.2) { // pull a page with the pointer
+        const p = this.pull ||= { x: 0, q: 0 }; p.x += dx; if (!p.on) { if (Math.abs(p.x) < 8) return; p.dir = p.x < 0 ? 1 : -1; p.x = 0; p.on = flipper.begin(i + p.dir); if (!p.on) return this.pull = null; } p.q = clamp(-p.x * p.dir / (cW() * .75), 0, .98); flipper.pull(p.q); return; }
+      if (zm.tk > 1.2) { const k = 2 * Math.tan(rad(c.fov) / 2) * c.position.z / H; zm.tx = clamp(zm.tx - dx * k, -3.4, 3.4); zm.ty = clamp(zm.ty + dy * k, -1.9, 1.9); } else { rot.ty += dx * .009; rot.tx = clamp(rot.tx + dy * .007, -1.45, 1.1); } },
+    zoom(f) { zm.tk = clamp(zm.tk * f, .8, 5); if (zm.tk <= 1.2) zm.tx = zm.ty = 0; else rot.tx = rot.ty = 0; },
+    click(x, y) { P.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(P, c); const h = ray.intersectObjects(items.filter(g => g.visible), true)[0]; if (!h) return; let g = h.object; while (g.parent !== all) g = g.parent;
+      if (part.kind === 'flip') { if (zm.tk > 1.2) return resetZoom(); return this.step(part.key === 'rulebook' && i === 0 ? 1 : part.key === 'rulebook' && i === part.items.length - 1 ? -1 : h.point.x > 0 ? 1 : -1); }
+      const d = g.userData.k - i; if (d) return this.step(d); if (part.kind === 'deck') return lucky(); if (zm.tk > 1.2) return resetZoom(); rot.ty = Math.round(rot.ty / (2 * Math.PI)) * 2 * Math.PI; rot.tx = 0;
+      zm.tk = 1.9; { zm.tx = h.point.x * .6; zm.ty = h.point.y * .6; } } };
+})();
+
+const esc = s => s.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+let stampT = 0;
+function text() {
+  const p = show.part, t = p.items[show.i], many = p.items.length > 1;
+  $('one').innerHTML = many ? `<h3>${esc(t[2])}</h3><h4 lang="vi">${esc(t[1])}</h4>${p.kind === 'flip' ? t[3] : `<p>${esc(t[3])}</p>`}${t[4] ? `<small>${esc(t[4])}</small>` : ''}` : '';
+  $('count').textContent = `${show.i + 1} of ${p.items.length}`; for (const id of ['prev', 'next', 'count']) $(id).hidden = !many;
+  if (p.kind === 'flip') { $('prev').disabled = show.i === 0; $('next').disabled = show.i === p.items.length - 1; $('sheet').scrollTop = 0; } else $('prev').disabled = $('next').disabled = false;
+  $('regs').hidden = p.key !== 'checkin'; for (const b of $('regs').children) b.setAttribute('aria-pressed', b.dataset.reg === t[5]);
+  // the shout of the card lands on the picture like a stamp
+  const s = $('stamp'); clearTimeout(stampT); s.className = ''; if (p.key === 'checkin') { const pose = /^Pose|Pose!/.test(t[4]); s.textContent = pose ? 'Pose!' : 'Check-in!'; stampT = setTimeout(() => { s.className = pose ? 'on pose' : 'on'; shutter(); }, calm ? 0 : 620); }
+}
+$('regs').innerHTML = Object.entries(REG).map(([k, n]) => `<button type="button" data-reg="${k}" aria-pressed="false">${n}</button>`).join('');
+$('regs').onclick = e => { const k = e.target.dataset.reg; if (k) show.jump(show.part.items.findIndex(t => t[5] === k)); };
+function lucky() { paper.wake(); const p = show.part; if (p.key === 'blogger') { let k; do k = Math.floor(Math.random() * p.items.length); while (k === show.i); paper.play('swing'); show.jump(k); return; }
+  const all = ['checkin', 'action', 'tour'].flatMap(k => { const q = PARTS.find(q => q.key === k), n = { checkin: 35, action: 20, tour: 15 }[k]; return Array.from({ length: n }, (_, j) => [k, q.items[j % q.items.length][0]]); }), [k, id] = all[Math.floor(Math.random() * all.length)]; paper.play('swing'); openPart(k, id); }
+$('lucky').onclick = lucky;
+let backTo = 'table';
+function openPart(key, item) {
+  const p = PARTS.find(q => q.key === key); if (!p) return; paper.wake(); if (view === 'fly') { fly.t = 1; moveCam(0); }
+  tip(''); if (view !== 'part') { backTo = view; show.shot(); } show.open(p, item); setView('part');
+  $('partT').textContent = p.name; $('partA').textContent = p.about; $('facts').innerHTML = (p.facts || []).map(f => `<li>${esc(f)}</li>`).join('');
+  const parts = PARTS.filter(q => q.key !== 'pitch'), n = parts[(parts.indexOf(p) + 1) % parts.length]; $('go').innerHTML = p.key === 'pitch' ? '' : `<button type="button" data-part="${n.key}">Next: ${n.name}</button>`;
+  $('lucky').hidden = !['blogger', 'deck'].includes(key); $('lucky').textContent = key === 'deck' ? 'Draw a card' : 'Deal me a blogger';
+  $('flip').hidden = p.kind === 'deck'; $('part').classList.toggle('pitch', p.kind === 'flip'); zoomLabel(); text(); $('part').hidden = false; $('sheet').scrollTop = 0; $('part').querySelector('.x').focus({ preventScroll: true });
+}
+function closePart() { clearTimeout(stampT); $('stamp').className = ''; $('part').hidden = true; setView(backTo); hint(); canvas.focus({ preventScroll: true }); }
+$('part').querySelector('.x').onclick = closePart; $('prev').onclick = () => show.step(-1); $('next').onclick = () => show.step(1); $('flip').onclick = () => { show.flip(); zoomLabel(); };
+function zoomLabel() { $('flip').textContent = show.part?.kind === 'flip' ? (show.zoomed ? 'Zoom out' : 'Zoom in') : 'Flip'; }
+
+/* ---------- everything as text ---------- */
+const list = (a, t = 'ul') => `<${t}>${a.map(t => `<li>${esc(t)}</li>`).join('')}</${t}>`;
+$('cols').innerHTML = `<div><h3>${GAME.title}</h3><p>${GAME.story}</p><p>${GAME.twist}</p><p><b>${GAME.call}</b></p></div>
+<div><h3>On your turn</h3>${list(GAME.turn, 'ol')}<h3>How to win</h3>${list(GAME.win)}</div>
+<div><h3>At a glance</h3><p>${GAME.overview.map(([a, b]) => `<b>${a}:</b> ${b}`).join('<br>')}</p><h3>Three things you will shout</h3>${list(GAME.shout)}</div>`;
+$('line').innerHTML = [['b7', 'blogger', 'Travel Blogger', '9 secret goals'], ['c33', 'checkin', 'Check-in Cards', '35 places, dishes and poses'], ['a45', 'action', 'Action Cards', '20 ways to mess with a trip'], ['t65', 'tour', 'Tour Event Cards', '15 challenges for the whole table']].map(([a, p, n, s]) => `<button type="button" data-part="${p}" data-item="${a}">${img(a, '').replace(' tabindex="0"', '')}<b>${n}</b><span>${s}</span></button>`).join('');
+$('chips').innerHTML = PARTS.filter(p => p.key !== 'pitch').map(p => `<button type="button" data-part="${p.key}">${p.name}</button>`).join('');
+function openAbout() { $('about').hidden = false; $('about').scrollTop = 0; $('about').querySelector('.x').focus(); }
+function closeAbout() { $('about').hidden = true; }
+$('about').querySelector('.x').onclick = closeAbout; $('toAbout').onclick = openAbout; $('toPitch').onclick = () => openPart('pitch'); $('toRules').onclick = () => openPart('rulebook'); $('toTable').onclick = () => go('table'); $('toRoom').onclick = () => go('room');
+document.addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) { closeAbout(); openPart(b.dataset.part, b.dataset.item); } });
+
+/* ---------- draw loop ---------- */
+function size() { W = innerWidth; H = innerHeight; gl.setSize(W, H, false); }
+addEventListener('resize', size); size();
+let last = 0, slow = 0, seen = 0;
+function tick(ms) {
+  if (!self.STOP) requestAnimationFrame(tick); const dt = Math.min(self.STOP ? 3 : .05, (ms - last) / 1000 || .016), raw = ms - last; last = ms; const t = ms / 1000; if (!$('about').hidden) return;
+  // drop the resolution on slow machines
+  if (++seen > 60 && raw < 200) { slow = slow * .95 + raw * .05; if (slow > 30 && gl.getPixelRatio() > .8) { gl.setPixelRatio(Math.max(.8, gl.getPixelRatio() * .8)); size(); slow = 16; seen = 0; } }
+  moveCam(dt, t); flyPlane(calm ? 2.2 : t, planeK);
+  if (mouse && !press && (view === 'room' || view === 'table')) { const h = pick(...mouse); hover = h; tip(h?.label, ...mouse); canvas.classList.toggle('hit', !!h); } else if (view === 'fly' || view === 'part' || !mouse) { hover = null; canvas.classList.remove('hit'); }
+  for (const p of pieces) { const on = hover?.piece === p ? 1 : 0; p.hot = lerp(p.hot, on, 1 - Math.exp(-dt * 12)); p.o.position.y = p.y + p.hot * .07; for (const m of p.mats) m.userData.hot.value = p.hot; }
+  gl.clear();
+  if (view === 'part') { show.frame(dt, t); show.draw(); if (show.part.kind === 'flip') zoomLabel(); } else gl.render(room, cam);
+}
+let ready = false;
+self.TT = { paper, go, look, pan, show, openPart, openAbout, closeAbout, lucky, tick, room, pieces, cam, plane, HOME, get view() { return view; } };
+try {
+  const [r, p] = await Promise.all([pack('room').then(j => model(j.room)), pack('start').then(j => model(j.pieces))]); addStreet(r); addPieces(p); addPlane(); roomPose(now); setView('room'); hint(); gl.compile(room, cam); ready = true; $('load').classList.add('off'); setTimeout(() => $('load').remove(), 1500); requestAnimationFrame(tick);
+  pack('extra').then(j => { paper.wav = bytes(j.sound).buffer; }).catch(console.error); tex('back');
+} catch (e) { console.error(e); $('loadT').textContent = 'The table did not load. Here is the game in words.'; setTimeout(() => { $('load').remove(); setView('room'); openAbout(); }, 1200); }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flower on field</title>
+<meta name="description" content="Portfolio project page for Flower on field, an experimental 3D animation of a glowing red flower swaying at night among small floating lights. The looping video fills the first screen. Visitors move across a second view to bend the flower like the wind, click to leave a light, and see three moving close-ups. Night green, leaf green and petal red.">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+<header id="hero">
+  <video id="film" muted loop playsinline preload="auto" poster="poster.avif" aria-label="A glowing red flower sways in a dark green field while small lights drift around it"></video>
+  <h1><span>Flower</span><span>on field</span></h1>
+  <button id="play" type="button" aria-label="Pause the video"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="st" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="go" d="M4 1.5 16 9 4 16.5z"/></svg></button>
+</header>
+
+<section id="say">
+  <p class="say">I don’t know what to say about this one. So here is a flower.</p>
+  <p>It’s an experiment, made in Blender. A flower stands in a field at night, lit from the inside, and it sways.</p>
+</section>
+
+<section id="wind" tabindex="0" role="slider" aria-label="Wind" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+  <canvas></canvas>
+  <div class="tx"><h2>You are the wind</h2><p>Move from side to side to bend the flower. Click or tap to leave a light.</p></div>
+</section>
+
+<section id="close">
+  <h2>A little closer</h2>
+  <div class="row">
+    <figure><canvas data-crop="560,150,560,560" role="img" aria-label="Close-up of the petals"></canvas><figcaption>The petals have rough, layered edges, like thick paint.</figcaption></figure>
+    <figure><canvas data-crop="900,520,384,480" role="img" aria-label="Close-up of the stem and leaf"></canvas><figcaption>One stem and one leaf hold it all up.</figcaption></figure>
+    <figure><canvas data-crop="380,520,540,540" role="img" aria-label="Close-up of the ground"></canvas><figcaption>The field is made of flat, broken pieces that catch the flower’s light.</figcaption></figure>
+  </div>
+</section>
+</main>
+<script src="../about/about.js" data-project="flower-on-field"></script>
+
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cổ Loa board game</title>
+<meta name="description" content="Portfolio project page for Cổ Loa, a Vietnamese co-op tower defense board game with a rotating citadel. A 3D war hall you look around by dragging. Click the table to lean over the board, then open the rotating board, depot, commanders, enemies, cards and tokens as 3D mockups with English descriptions, plus the sales pitch and the rulebook as flipping books.">
+<style>
+@font-face{font-family:Barriecito;src:url(../exhibition-2026/barriecito.woff2) format("woff2");font-display:swap}
+@font-face{font-family:CourierN;src:url(../exhibition-2026/courier-new.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#fbe9c4;--yel:#ffc94a;--red:#8e1509;--olive:#3a120a;--wood:#1b0b05;--line:#c98a2a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#140604;color:var(--ink);font:16px/1.5 CourierN,"Courier New",monospace;overflow:hidden}
+h1,h2,h3{font-family:Barriecito,cursive;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p,ul{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;min-height:44px}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#stage.drag{cursor:grabbing}#stage.hit{cursor:pointer}
+.brush{display:inline-block;background:url(data:image/avif;base64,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) center/100% 100% no-repeat;color:var(--red);font-family:Barriecito,cursive}
+
+#title{position:fixed;left:28px;top:22px;width:min(430px,calc(100vw - 230px));pointer-events:none;transition:opacity .5s,transform .5s}
+#title h1{font-size:clamp(34px,5vw,60px)}#title .brush{padding:.28em .55em .34em;margin-left:-8px}
+#title p{margin:10px 4px 0;text-shadow:0 1px 6px #000,0 0 2px #000}
+#top{position:fixed;right:22px;top:22px;display:flex;gap:10px;z-index:3}
+#top button,#chips button,#arrows button,.x,#go button,#cols button{background:rgba(20,8,3,.82);border:1px solid var(--line);padding:8px 16px}
+#top button:hover,#chips button:hover,#arrows button:hover,.x:hover,#go button:hover,#cols button:hover{background:#5a1207;color:var(--yel)}
+#foot{position:fixed;left:0;right:0;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 16px}
+#foot button{pointer-events:auto}
+#hint{background:rgba(12,4,2,.62);padding:4px 14px;text-shadow:0 1px 6px #000,0 0 2px #000;text-align:center}
+#toTable{color:var(--red);font-size:26px;padding:14px 34px 18px;transition:transform .2s}#toTable:hover{transform:scale(1.05) rotate(-1deg)}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#tip{position:fixed;left:0;top:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s;background:#fff;color:#111;padding:5px 12px;font-weight:700;clip-path:polygon(1% 6%,30% 0,64% 5%,100% 0,98% 94%,70% 100%,35% 95%,0 100%);white-space:nowrap}
+#tip.on{opacity:1}
+#toRoom,#chips{display:none}
+[data-view=table] #toRoom{display:block}[data-view=table] #chips{display:flex}[data-view=table] #toTable{color:var(--red);display:none}
+[data-view=table] #title{opacity:0;transform:translateY(-14px)}
+[data-view=load] :is(#title,#top,#foot),[data-view=part] :is(#title,#top,#foot),[data-view=fly] #foot{opacity:0;visibility:hidden}
+
+.x{position:absolute;right:16px;top:16px;width:44px;height:44px;padding:0!important;font-size:26px;line-height:1;z-index:4}
+#note{position:fixed;right:28px;top:50%;transform:translateY(-50%);width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 170px);overflow:auto;padding:26px 26px 28px;background:rgba(24,9,4,.94);border:1px solid var(--line);z-index:3;animation:in .4s}
+#note h2{font-size:34px;color:var(--yel);padding-right:50px;margin-bottom:12px}
+#note p+p,#note ul{margin-top:12px}
+#note ul,#facts,#cols ul{padding-left:20px}
+li{margin:5px 0}
+#note input{width:100%;height:44px;accent-color:#ffb01a;display:block;margin-top:8px}
+#note .big{font:30px/1.1 Barriecito,cursive;color:var(--yel);margin-top:10px}
+.photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:12px;padding-bottom:8px}
+.photos img{height:150px;width:auto;flex:none;scroll-snap-align:start;cursor:zoom-in}
+@keyframes in{from{opacity:0;margin-top:20px}}
+
+#part{position:fixed;inset:0;pointer-events:none;z-index:3;animation:in .5s}
+#part .x,#sheet,#arrows{pointer-events:auto}
+#sheet{position:absolute;right:0;top:0;bottom:0;width:min(420px,40vw);overflow:auto;padding:76px 32px 32px 26px;background:linear-gradient(90deg,rgba(16,6,2,.55),rgba(16,6,2,.96) 7%)}
+#sheet h2{font-size:clamp(28px,3vw,40px);margin:0 0 14px -12px}#sheet h2 .brush{padding:.3em .6em .4em}
+#one{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#one:empty{display:none}
+#one h3{font-size:30px;color:var(--yel)}#one h4{margin:4px 0 8px;font:700 16px/1.4 CourierN,monospace}
+#one small{display:block;margin-top:8px;font-size:14px;color:#d8b377}
+#facts{margin-top:14px}#facts:empty{display:none}
+#seen h3{font-size:22px;margin-top:24px}
+#go{margin-top:22px}
+#arrows{position:absolute;left:0;right:min(420px,40vw);bottom:22px;display:flex;justify-content:center;align-items:center;gap:10px}
+#arrows span{min-width:74px;text-align:center}
+
+#about{position:fixed;inset:0;overflow:auto;z-index:5;background:var(--olive);color:#fff}
+#about>.x{position:fixed}
+#about .in{max-width:1180px;margin:0 auto;padding:10px 28px 50px}
+#about h3{color:var(--yel);font-size:28px;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.cols>div>*+h3{margin-top:28px!important}
+#cols ul{list-style:none;padding:0}#cols p b,#cols p b{color:var(--yel)}
+#cols .parts{display:flex;flex-wrap:wrap;gap:8px}#cols .parts button{color:var(--ink)}
+#about h2{font-size:clamp(32px,4.6vw,52px);margin:54px 0 24px;text-align:center;color:var(--yel)}
+.sky{height:min(46vh,420px);background:var(--skyimg,#7a2410) center 78%/cover;display:grid;place-items:center}
+.sky h2{font-size:clamp(64px,12vw,150px)!important;margin:0!important;color:#ffe2a0!important;text-shadow:0 3px 0 #6a1006,0 0 34px #3a0804}
+#about .in{padding-top:36px}#cols p+p{margin-top:12px}#cols .parts,.go{margin-top:14px!important}
+#line{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end}
+#line button{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;padding:0}#line img{width:100%;height:clamp(110px,15vw,190px);object-fit:contain;object-position:50% 100%;transition:transform .2s}#line button:hover img{transform:translateY(-6px)}#line button:hover{color:var(--yel)}
+.go button{background:rgba(20,8,3,.82);border:1px solid var(--line);padding:8px 16px}.go button:hover{background:#6a1408;color:var(--yel)}
+#load{position:fixed;inset:0;background:#140604;display:grid;place-items:center;z-index:8;transition:opacity 1.2s;text-align:center}
+#load.off{opacity:0;pointer-events:none}
+#load p{font:28px Barriecito,cursive;color:var(--yel);margin:22px 0 14px}
+#load b{display:block;width:220px;height:3px;background:#3a1a08}#load b i{display:block;height:100%;width:0;background:#ffb01a;transition:width .3s}
+.flame{display:block;margin:auto;width:34px;height:62px;border-radius:50% 50% 46% 46%/72% 72% 28% 28%;background:radial-gradient(circle at 50% 78%,#fff6c8,#ffc21a 38%,#f2560a 76%);box-shadow:0 0 60px 20px #e0641877;animation:fl 1.1s infinite alternate ease-in-out;transform-origin:50% 100%}
+@keyframes fl{50%{transform:scale(.92,1.08) skewX(3deg)}to{transform:scale(1.04,.94) skewX(-3deg)}}
+
+@media(max-width:760px){
+  #title{left:14px;top:12px;width:calc(100vw - 28px)}#title p{font-size:15px}
+  #title h1{font-size:36px}#title{padding-right:0}#top{right:12px;top:14px}
+  [data-view=room] #title p{max-width:300px}
+  #top button{padding:8px 10px;font-size:14px}
+  #chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100vw;margin:0 -16px;padding:0 16px;pointer-events:auto}#chips button{flex:none}
+  #note{right:16px;left:16px;width:auto;top:auto;bottom:16px;transform:none;max-height:56vh}
+  #sheet{width:100%;top:54%;padding:14px 18px 24px;background:rgba(16,6,2,.95);border-top:1px solid var(--line)}
+  #arrows{right:0;bottom:calc(46% + 8px)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#chips button{padding:8px 12px}
+#about h2{scroll-margin-top:10px}
+#title p{transition:opacity .4s}#title.away p{opacity:0}
+#arrows button:disabled{opacity:.35;cursor:default;background:rgba(20,8,3,.82);color:inherit}
+#one p+p,#one p+ul,#one ul+p{margin-top:12px}#one ul{padding-left:20px;margin:6px 0 0}#one .big{font:24px/1.15 Barriecito,cursive;color:var(--yel);margin-top:20px}
+.pitch #partA{display:none}.pitch #one{border:0;margin-top:4px;padding-top:0}
+#chips{gap:6px}#chips button{padding:8px 10px}
+.pitch #sheet{background:rgba(18,6,2,.97)}.pitch #count{background:rgba(20,8,3,.82);padding:10px 8px}
+#top{display:grid;grid-template-columns:auto auto}#top button{grid-row:1}#toAbout,#toPitch,#toRules{grid-column:2}#top #toPitch{grid-row:2}#top #toRules{grid-row:3}
+@media(max-width:760px){[data-view] #title p{margin-top:12px;max-width:calc(100vw - 200px)}}
+@media(max-width:760px){#line{grid-template-columns:repeat(2,1fr)}}
+#facts.steps{list-style:decimal}
+#hint{font-size:14px}#foot{bottom:14px;gap:8px}#toTable{font-size:24px;padding:10px 30px 14px}[data-view=table] #hint{order:-1}
+
+#one h5{font:400 24px/1.15 Barriecito,serif;color:#ffcf6b;margin:22px 0 8px}#one .pg{margin:20px 0 8px;padding:3px 9px;display:table;background:#8e1509;color:#ffe9ae;font-weight:700;font-size:13px}#one table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px;line-height:1.4}#one th,#one td{border:1px solid rgba(255,207,107,.4);padding:5px 6px;text-align:left;vertical-align:top}#one th{color:#ffcf6b}#one ol{margin:0 0 12px;padding-left:24px}#one ol li{margin:4px 0}
+
+.sky h2.art{font-size:0!important;line-height:0}.sky h2.art img{width:min(560px,78vw);height:auto;max-height:min(40vh,360px);object-fit:contain;filter:drop-shadow(0 0 26px rgba(20,5,0,.85)) drop-shadow(0 5px 8px rgba(10,2,0,.7))}
+@media(min-width:761px){.sky{background-size:128% auto}} /* leaves out the blurred edges added for the gate */
+
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body data-view="load">
+<canvas id="stage" tabindex="0" aria-label="A war hall in 3D. Drag to look around, click the table to see the board game."></canvas>
+<div id="tip" aria-hidden="true"></div>
+
+<header id="title">
+  <h1><span class="brush">Cổ Loa</span></h1>
+  <p>A co-op tower defense board game on a citadel that turns. 1-4 players, 60-90 mins.</p>
+</header>
+<nav id="top">
+  <button id="toRoom" type="button">Back to the hall</button>
+  <button id="toAbout" type="button">About the game</button>
+  <button id="toPitch" type="button">Sales pitch</button>
+  <button id="toRules" type="button">Rulebook</button>
+</nav>
+<div id="foot">
+  <button id="toTable" class="brush" type="button">Open the board game</button>
+  <p id="hint">Drag to look around the hall</p>
+  <div id="chips"></div>
+</div>
+
+<section id="note" role="dialog" aria-labelledby="noteT" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <h2 id="noteT"></h2><div id="noteB"></div>
+</section>
+
+<section id="part" role="dialog" aria-labelledby="partT" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div id="sheet">
+    <h2><span class="brush" id="partT"></span></h2>
+    <p id="partA"></p>
+    <div id="one" aria-live="polite"></div>
+    <ul id="facts"></ul>
+    <div id="seen"></div>
+    <p id="go"></p>
+  </div>
+  <div id="arrows"><button id="prev" type="button" aria-label="Previous">←</button><span id="count"></span><button id="next" type="button" aria-label="Next">→</button><button id="flip" type="button">Flip</button></div>
+</section>
+
+<section id="about" role="dialog" aria-label="About the game" hidden>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <div class="sky"><h2 class="art"><img data-pic="title" alt="Cổ Loa: The Turning Citadel" width="1453" height="567"></h2></div>
+  <div class="in">
+    <div class="cols" id="cols"></div>
+    <h2>Who fights, who invades</h2>
+    <div id="line"></div>
+  </div>
+</section>
+
+<div id="load"><div><i class="flame"></i><p id="loadT">Lighting the braziers</p><b><i id="bar"></i></b></div></div>
+<script src="../about/about.js" data-project="co-loa"></script>
+<script>
+// All words on the page. English translations of the Vietnamese card texts sit next to the original names.
+const GAME = {
+  overview: [['Category', 'Co-op tower defense x physical rotating board'], ['No. of players', '1-4 players'], ['Average game length', '60-90 mins with 3 intense, fast-paced acts']],
+  title: 'A Chance to Rewrite the Grand Ending',
+  myth: 'In mythology, the Magic Crossbow that protected the citadel was stolen by Trọng Thủy. The citadel fell, forcing Mỵ Châu and King An Dương Vương to flee. Yet during their escape, Mỵ Châu, unaware of his betrayal, continued to scatter her goose feathers along the path, which eventually guided Trọng Thủy as he chased them. Upon realizing his daughter was a traitor, King An Dương Vương executed Mỵ Châu and then took his own life. An empire came to an end.',
+  game: 'In the Cổ Loa board game, players step into the exact moment right before the citadel collapses. Portraying An Dương Vương, Cao Lỗ, Mỵ Châu, and Kim Quy, players must work together to defeat Triệu Đà’s invasion across three fast-paced acts. Each commander possesses a unique ultimate skill.',
+  call: 'Legend has already told us how Cổ Loa fell. But if you held that destiny in your hands, could you rewrite the final chapter?',
+  win: ['Annihilate all enemies on the board after 3 acts'],
+  loss: ['An enemy enters the Core', 'Or any Commander runs out of HP (Health Points)', 'Or enemies remain after the 3 acts'],
+};
+// parts of the game: key, name on buttons, kind of 3D mockup, items [picture, Vietnamese name, English name, text, small line]
+const PARTS = [
+  { key: 'board', name: 'Main board', vn: 'Thành Cổ Loa', en: 'Cổ Loa citadel', kind: 'board',
+    about: 'Four separate concentric round tiles make up the citadel, stacked on a wooden peg through the hole in their center. The three inner rings turn in 45° steps, even in the middle of a battle, while the outer ring stays still. So the board is not a backdrop. It is a machine.',
+    facts: ['Click one of the three inner rings to turn it one step, and watch the roads and walls line up differently', 'One turn can reroute the enemy, push them into a trap or open a firing line for the Magic Crossbow', 'It can also save one front and open another by accident'],
+    items: [['board', 'Thành Cổ Loa', 'Cổ Loa citadel', '']] },
+  { key: 'depot', name: 'Cầu Vực Depot', vn: 'Kho Cầu Vực', en: 'Cầu Vực Depot', kind: 'depot',
+    about: 'The supply board beside the citadel. It stores the components and keeps the whole war in order.',
+    facts: ['Fate cards wait in the top row, one slot for each act, and used ones go below', 'The arrow rack has three parts: ready, loaded on the crossbow (2 at most) and already fired', 'It reminds you when Trọng Thuỷ rides out (Act II) and when the beasts arrive (Act III)', 'The three red seals count the 3 final rounds'],
+    items: [['depot', 'Kho Cầu Vực', 'Cầu Vực Depot', '']] },
+  { key: 'commander', name: 'Commanders', vn: 'Tướng', en: 'Commanders', kind: 'hero', back: '#3a120a',
+    about: '4 standees and 4 cards. Each commander guards one direction, has 3 health and one ultimate skill. The rulebook shows how each skill grows from Act I to Act III.',
+    items: [
+      ['c-vuong', 'An Dương Vương', 'The King', 'Guards the South. Every commander standing in the same direction as the King, or in the opposite one, recovers 1 health. Commanders in the Core are not included.'],
+      ['c-mychau', 'Mỵ Châu', 'The Princess', 'Guards the East. Move the Goose Feather to any direction. Then choose 1 ring and move up to 3 enemies on it to the direction of the feather.'],
+      ['c-caolo', 'Cao Lỗ', 'The Crossbow Master', 'Guards the North. Only from the Core: load 1 arrow and fire the crossbow in 1 direction. All infantry and cavalry there die. Trọng Thuỷ and the beasts lose 2 health.'],
+      ['c-kimquy', 'Kim Quy', 'The Golden Turtle', 'Guards the West. Choose up to 2 different rings and turn each one a step to the left or right.']] },
+  { key: 'enemy', name: 'Enemies', vn: 'Quân địch', en: 'Enemies', kind: 'hero', back: '#17110d',
+    about: '5 standees with their cards: one boss and two kinds of beast, two of each.',
+    items: [
+      ['e-thuy', 'Trọng Thuỷ', 'The Boss', '1 on the board. Health 4, hits for 2. Moves 1 step per turn and walks straight through the wall of the inner ring.'],
+      ['e-elephant', 'Tượng Binh', 'The War Elephant', '2 on the board. Health 5, hits for 1. Moves 1 step per turn. At the inner wall it spends 1 enemy move ramming until the wall crumbles.'],
+      ['e-tiger', 'Hổ Phù', 'The Tiger Beast', '2 on the board. Health 4, hits for 1. Moves 2 steps per turn. If it steps on a trap it stops at once and loses the steps it had left.']] },
+  { key: 'stratagem', name: 'Stratagem cards', vn: 'Kế Sách', en: 'Stratagem cards', kind: 'card', back: '#2b1a10',
+    about: 'One open deck, shared by the whole team, in 4 attributes: Attack (brown), Defense (green), Mechanism (blue) and Ultimate Reactivate (red). Playing one costs a Command.',
+    items: [
+      ['k-strike', 'Đánh', 'Strike', 'The commander kills 2 infantry or cavalry in the same space, or takes 2 health from Trọng Thuỷ or a beast there.', 'Attack (Tấn công)'],
+      ['k-allout', 'Tổng Tấn', 'All-out Assault', 'The commander kills all infantry and cavalry in the same space. Trọng Thuỷ and beasts there lose 2 health.', 'Attack (Tấn công)'],
+      ['k-shoot', 'Bắn Nỏ', 'Fire the Crossbow', 'Only from the Core. Fire every loaded arrow in 1 direction. All infantry and cavalry there die. Trọng Thuỷ and the beasts lose 2 health.', 'Attack (Tấn công)'],
+      ['k-divine', 'Thần Tiễn', 'Divine Arrow', 'Only from the Core. Fire 2 loaded arrows towards a wall without crumbling it. All infantry and cavalry there die. Trọng Thuỷ and the beasts lose 2 health.', 'Attack (Tấn công)'],
+      ['k-blade', 'Lưỡi Đồng', 'Bronze Blade', 'In the 2 spaces to the left and right on the same ring, the commander kills 1 infantry or cavalry. Trọng Thuỷ and beasts there lose 1 health.', 'Attack (Tấn công)'],
+      ['k-heal', 'Hồi Máu', 'Heal', 'Choose 1 commander, who recovers 1 health, up to 3.', 'Defense (Phòng thủ)'],
+      ['k-spikes', 'Đặt Bẫy Chông Tre', 'Set a Bamboo Spike Trap', 'Place 1 spike trap where the commander stands, if there is no trap or enemy. Infantry and cavalry that enter die. Trọng Thuỷ and beasts lose 1 health. Works once.', 'Defense (Phòng thủ)'],
+      ['k-mud', 'Đặt Bẫy Ruộng Lầy', 'Set a Muddy Field Trap', 'Place 1 muddy field where the commander stands, if there is no trap or enemy. Every enemy that enters is stuck for 2 enemy moves. Then the trap is removed.', 'Defense (Phòng thủ)'],
+      ['k-aid', 'Tiếp Ứng', 'Reinforce', 'Choose 2 commanders. Each recovers 1 health, up to 3.', 'Defense (Phòng thủ)'],
+      ['k-decoy', 'Đánh Lạc Hướng', 'Decoy', 'Choose 1 space on ring V1. Push up to 2 enemies there out to ring V3 in the same direction.', 'Defense (Phòng thủ)'],
+      ['k-gear', 'Cơ Quan', 'Mechanism', 'Turn any 1 ring a step to the left or right.', 'Mechanism (Cơ quan)'],
+      ['k-gallop', 'Phi Nước Đại', 'Full Gallop', 'The commander moves up to 2 spaces. Mỵ Châu moves the Goose Feather only after both steps.', 'Mechanism (Cơ quan)'],
+      ['k-again', 'Tái Kích Tuyệt Kĩ', 'Ultimate Reactivate', 'Choose 1 commander who has used their ultimate skill. Spend their Command and use the skill again right away.', 'Ultimate Reactivate (Tái kích)'],
+      ['k-double', 'Tái Kích Kép', 'Double Reactivate', 'Choose 2 commanders who have used their ultimate skills. Spend both Commands and use both skills again right away.', 'Ultimate Reactivate (Tái kích)']] },
+  { key: 'fate', name: 'Fate cards', vn: 'Định Mệnh', en: 'Fate cards', kind: 'card', back: '#c79a4a',
+    about: 'The enemy invasion, one card at a time. Each act has 10 cards, and every card shows who marches in and from which direction.',
+    items: [
+      ['f-1', 'Hồi I', 'Act I', 'Example card: place 2 cavalry on V3 North and 2 infantry on V4 North. They start moving next turn.'],
+      ['f-2', 'Hồi II', 'Act II', 'Example card: place 1 infantry each on V4 North, V4 Northeast and V4 Northwest, and 1 cavalry on V3 North. They start moving next turn.'],
+      ['f-3', 'Hồi III', 'Act III', 'Example card: place 1 cavalry each on V3 East and V3 West, and 1 infantry each on V4 East and V4 West. They start moving next turn.']] },
+  { key: 'tokens', name: 'Tokens', vn: 'Token', en: 'Tokens', kind: 'token',
+    about: '8 kinds of tokens track orders, arrows, armies and traps.',
+    items: [
+      ['t-feather', 'Lông Ngỗng', 'Goose Feather', '1 token, used by Mỵ Châu. The white feather points to the goose feather direction, the one Trọng Thuỷ follows into the citadel.'],
+      ['t-command', 'Lệnh Tướng', 'Command', '4 tokens, one for each commander. Red side: ready. Flip it to the grey side (Đã dùng Lệnh Tướng) once the Command is used.'],
+      ['t-arrow', 'Mũi Tên', 'Arrowhead', '8 tokens. That is every arrow the Magic Crossbow has for the whole war.'],
+      ['t-black', 'Lính Đen', 'Black Soldiers', '25 tokens. Infantry, 1 step per turn.'],
+      ['t-red', 'Kỵ Đỏ', 'Red Soldiers', '20 tokens. Cavalry, 2 steps per turn.'],
+      ['t-spike', 'Chông Tre', 'Bamboo Spike Trap', '2 tokens. Kills infantry and cavalry, takes 1 health from Trọng Thuỷ and the beasts. Works once.'],
+      ['t-mud', 'Ruộng Lầy', 'Muddy Field Trap', '3 double-sided tokens. Holds an enemy for 2 enemy moves. Flip it to count them down.'],
+      ['t-wall', 'Tường Vỡ', 'Crumbled Wall', '4 tokens. Marks a wall that no longer stops anyone.']] },
+  // the rulebook: Noah's 8 pages as a booklet. Each item is what lies open: the cover, three spreads, the back cover
+  { key: 'rulebook', name: 'Rulebook', vn: 'Binh Pháp Cổ Loa', en: 'The Art of War of Cổ Loa', kind: 'flip', about: '',
+    items: [
+      ['rb1', 'Binh Pháp Cổ Loa: Hướng dẫn tác chiến', 'The Art of War of Cổ Loa: Battle Guide', `<p class="pg">Page 1</p><p><em>One Magic Crossbow cannot hold Cổ Loa, and a Goose Feather decides its fate. The citadel is falling. You are its last hope: become the 4 commanders who defend it against the endless waves of Triệu Đà’s army and the traitor Trọng Thủy. It is time to join forces, turn the tide and rewrite the ending of this tragic epic!</em></p><ul><li><b>Category:</b> Co-op tower defense with a physical rotating board</li><li><b>Players:</b> 1-4 (full solo mode)</li><li><b>Time:</b> 60-90 minutes</li></ul>
+<h5>1. How to win</h5><p><b>All 4 commanders survive the 3 Acts of Fate.</b> In the 3 “Final Rounds”, the team wins as soon as <b>every enemy on the board is destroyed.</b></p><p><b>You lose at once</b> if one of these happens:</p><ol><li>Any enemy gets into the Core</li><li>Any commander loses all 3 health</li><li>Enemies are still on the board after the 3 Final Rounds</li></ol>
+<h5>2. Prepare for battle</h5><p><b>Choose a level.</b> It sets how many enemies come (Fate cards) and how many weapons you have (Stratagem cards).</p><table><tr><th>Level</th><th>For</th><th>Fate cards per act</th><th>Stratagems in Act I - II - III</th></tr><tr><td>Easy</td><td>Beginners learning the rules</td><td>6</td><td>6 - 8 - 10</td></tr><tr><td>Standard</td><td>Players who know the game. A tense, even fight</td><td>8</td><td>7 - 10 - 13</td></tr><tr><td>Hard</td><td>Players who want a challenge. The enemy has the upper hand</td><td>8</td><td>6 - 8 - 11</td></tr></table>
+<p><b>1 board:</b> 4 citadel rings (V1-V4) and 1 Core (the Magic Crossbow). Stack them in the right direction to form <b>Cổ Loa in its original state.</b></p><ul><li><b>V1 → V4:</b> from the inner ring to the outer ring</li><li><b>8 directions:</b> North, Northeast, East, Southeast, South, Southwest, West, Northwest</li><li><b>1 step = 45°.</b> Each ring turns on its own, except ring 4, which stays still</li></ul><p><b>Ring 4:</b> join the 4 pieces so that the names North, South, East and West match up. <b>Ring 3:</b> join the 2 halves. Then stack all 4 rings.</p>`],
+      ['rb2', 'Chuẩn bị chiến đấu', 'Prepare for Battle', `<p class="pg">Page 2, left</p><p><b>4 commanders (our side):</b> 4 standees, 4 double-sided commander cards, 4 Command tokens. Place the standees on ring 1:</p><ul><li>An Dương Vương in the South</li><li>Cao Lỗ in the North</li><li>Mỵ Châu in the East (Goose Feather pointing East)</li><li>Kim Quy in the West</li></ul><p>Lay out the 4 commander cards with the colored side up, read each ultimate skill and turn the 4 tokens to the “Command” side.</p><p><b>1 Goose Feather token</b> of Mỵ Châu goes on the compass. The tip shows the feather’s direction, the quill shows the opposite one.</p><p><b>1-4 players.</b> However many you are, all 4 commanders must fight!</p><ul><li>1 player (solo): controls all 4</li><li>2 players: 2 commanders each</li><li>3 players: An Dương Vương / Cao Lỗ / Mỵ Châu and Kim Quy</li><li>4 players: 1 commander each</li></ul><p><b>Cầu Vực Depot</b> goes beside the board. Put on it:</p><ul><li>1 Trọng Thuỷ, 2 Tượng Binh and 2 Hổ Phù standees with their 5 enemy cards. They wait here until Acts II and III</li><li>20 Black Soldiers and 15 Red Cavalry on the 2 bushes</li><li>5 trap tokens (2 Bamboo Spikes, 3 Muddy Fields) and 2 Crumbled Wall tokens</li></ul>
+<p class="pg">Page 3, right</p><p><b>Top row (I, II, III):</b> the 3 shuffled Fate piles, face down. <b>Bottom row (red cross):</b> used Fate cards. The notes there warn you when Trọng Thuỷ and the beasts ride out in Acts II and III.</p><p><b>Final Rounds 1-2-3:</b> counts the 3 last rounds once the Fate cards run out.</p><p><b>8 arrow tokens</b> start in “Arrows ready”. “Loaded” and “Fired” start empty. Arrows move down as commanders load and shoot.</p>
+<h5>78 cards: Fate and Stratagem</h5><p><b>30 Fate cards</b> bring the enemy onto the board every round, 10 for each act. Shuffle each act’s 10 cards, take 6 or 8 at random for your level, and place them face down as 3 piles in the depot.</p><p><b>48 Stratagem cards</b> are weapons lying <b>face up</b> for the whole team. Nobody holds a hand of cards. A commander spends 1 Command to play one, then it is discarded.</p><ul><li><b>23 Attack:</b> strike several enemies at once, or fire the crossbow to sweep away infantry and cavalry</li><li><b>14 Defense:</b> heal commanders, or set a trap where the commander stands</li><li><b>7 Movement:</b> gallop, or turn the board left or right to break the enemy’s path</li><li><b>4 Reactivate:</b> get back an ultimate skill that was already used</li></ul>`],
+      ['rb4', 'Nhận diện quân địch & Khai chiến', 'Know the Enemy & Go to War', `<p class="pg">Page 4, left</p><h5>3. Know the enemy</h5><p>Enemies pour in from ring 3 or 4. Watch their health and speed:</p><table><tr><th>Enemy</th><th>Health</th><th>Speed</th></tr><tr><td>Black Soldier</td><td>1</td><td>1 space</td></tr><tr><td>Red Cavalry</td><td>1</td><td>2 spaces</td></tr><tr><td>Hổ Phù</td><td>4</td><td>2 spaces</td></tr><tr><td>Trọng Thủy</td><td>4</td><td>1 space</td></tr><tr><td>Tượng Binh</td><td>5</td><td>1 space</td></tr></table><p><b>Trọng Thủy</b> takes 2 health with each hit and walks through walls. He appears at the start of Act II on ring 3, in Mỵ Châu’s direction.</p><p><b>Tượng Binh</b> at a wall of V1, about to enter the Core: the first time it stays and a Crumbled Wall token is placed. On the next enemy move, if it is still there, it enters the Core. <b>Game over.</b></p>
+<h5>4. How enemies move</h5><p>From the outer ring inwards, along the paths on the board: <b>straight</b> (same direction), <b>to the left</b> or <b>to the right</b> (one direction over).</p><p><b>Rock wall on V2:</b> enemies on V3 facing it are blocked. The crossbow cannot shoot through it. When the rock turns away, they still wait until the next enemy move.</p><p><b>Citadel wall on V1:</b> infantry, cavalry and Hổ Phù stop. Trọng Thuỷ walks through. Tượng Binh rams it. When a 5th enemy arrives, the wall crumbles, but they all stay until the next enemy move. A crumbled wall counts as an open gate for the rest of the game.</p><p><b>When enemies and commanders meet:</b></p><ul><li><b>Enemy enters a commander’s space:</b> it stops and nobody is hurt yet. On the next enemy move it strikes: 1 health, or 2 from Trọng Thủy. It stays there if the commander is still alive</li><li><b>Commander enters an enemy’s space:</b> no damage to either side. Spend a Command later to destroy the enemy</li><li><b>Enemy enters a space with a trap and a commander:</b> the trap always works first. On spikes, Trọng Thuỷ and beasts lose 1 health, then wait until the next enemy move to strike. In mud, enemies are locked for 2 turns and cannot attack</li></ul>
+<p class="pg">Page 5, right</p><p><b>Traps</b> (Defense Stratagems) slow the enemy down:</p><ul><li><b>Bamboo Spikes:</b> infantry and cavalry die at once. Trọng Thuỷ and beasts lose 1 health. Works once</li><li><b>Muddy Field:</b> every enemy that enters stands still for 2 turns. Place the token on “0”, flip it to “1” after the first stop and remove it after the second. All enemies there are then freed together, even late arrivals</li></ul>
+<h5>5. Go to war</h5><p>The war drum has sounded! Check these first:</p><ol><li><b>Level:</b> Easy, Standard or Hard</li><li><b>Board:</b> 4 rings and the Core in their original state</li><li><b>Commanders and Command:</b> all 4 on ring 1, tokens on the “Command” side</li><li><b>Compass:</b> the Goose Feather points East</li><li><b>Depot:</b> 8 arrows, soldiers and cavalry in the bushes, Trọng Thủy, the beasts and 5 traps waiting</li><li><b>Fate:</b> 3 piles face down in the depot</li><li><b>Stratagems:</b> shuffle 48, draw the number for this act and lay them open in the middle</li></ol><p><b>One round, 5 steps:</b></p><ol><li><b>Reset:</b> turn the 4 Command tokens back to “Command”</li><li><b>Enemy moves:</b> all enemies move by their speed and path towards the Core</li><li><b>Fate:</b> turn over the top card and place new enemies as it says</li><li><b>Commanders act:</b> discuss and make your moves</li><li><b>End:</b> commanders in the Core recover 1 health, up to 3</li></ol>`],
+      ['rb6', 'Hành động, Lông Ngỗng & Nỏ Thần', 'Actions, the Goose Feather & the Magic Crossbow', `<p class="pg">Page 6, left</p><p><b>What a commander can do (step 4).</b> Each has <b>1 Command per round</b>. Spend it on 1 of these, then flip the token to “Used”:</p><ul><li><b>Move 1 space:</b> left or right on the same ring, or in or out to the next ring in the same direction</li><li><b>Strike:</b> kill 1 infantry or cavalry in the same space, <b>or</b> deal 1 damage to Trọng Thuỷ or a beast</li><li><b>Load the crossbow:</b> from the Core, move 1 arrow from Ready to Loaded</li><li><b>Stratagem:</b> play a card, then discard it</li><li><b>Ultimate skill:</b> see below</li></ul>
+<p><b>Ultimate skills grow with each act.</b> Using one costs 1 Command, at most once per act. Then flip the card to “Needs reactivating”. A new act flips it back, one level stronger. A Reactivate card lets you use it again in the same act. If Mỵ Châu moves into the Core, the Goose Feather keeps its direction.</p>
+<table><tr><th></th><th>Act I</th><th>Act II</th><th>Act III</th></tr><tr><td>An Dương Vương</td><td>Heal 1 commander on the same ring by 1. That commander moves 1 space for free</td><td>Heal up to 2 on the same ring by 1. One of them moves 1 space for free</td><td>Heal all commanders by 1</td></tr><tr><td>Cao Lỗ (in the Core)</td><td>Load 1 arrow, fire in 1 direction</td><td>Load up to 2 arrows, fire in 1 direction</td><td>Load 2 arrows, fire in up to 2 directions, 1 arrow each</td></tr><tr><td>Mỵ Châu</td><td>Point the feather anywhere. On 1 ring, pull up to 2 infantry or cavalry that way</td><td>The same, up to 3 infantry or cavalry</td><td>The same, up to 3 enemies of any kind</td></tr><tr><td>Kim Quy</td><td>Turn 1 ring up to 2 steps</td><td>Up to 3 steps, shared over 2 rings</td><td>Up to 4 steps, shared over 2 rings</td></tr></table>
+<h5>6. The Goose Feather’s secret and the Magic Crossbow’s power</h5><p><b>Mỵ Châu’s Goose Feather</b></p><ul><li><b>Direction:</b> after Mỵ Châu moves, turn the feather to where she stands</li><li><b>Effect:</b> it decides where Trọng Thuỷ rides out, and some Fate and beast effects</li><li><b>Ultimate:</b> Mỵ Châu can turn it on purpose and pull enemies that way</li><li>If she does not move or use her skill, the feather stays as it is</li></ul><p><b>The Magic Crossbow: 8 arrows for the whole war</b></p><ul><li><b>Load (1 Command):</b> a commander in the Core moves 1 arrow to Loaded. It holds 2 at most</li><li><b>Normal shot:</b> play Fire the Crossbow. Through an open gate, all infantry and cavalry in the line die. Trọng Thuỷ and beasts lose 1 health</li><li><b>2 arrows</b> can shoot through and crumble a V1 wall. It becomes an open gate until the end of the game</li><li><b>Fired arrows</b> move to Fired and never come back</li></ul>
+<p class="pg">Page 7, right</p><p><b>Moving to the next act.</b> When the last Fate card of an act (the 6th or 8th) has been played and the round ends, the act is over. Before the next one:</p><ol><li><b>Enemies stay where they are. Discard all open Stratagems</b> and draw the new number for the next act</li><li><b>Stronger enemies show themselves</b></li></ol><p><b>Act II, Trọng Thuỷ rides out:</b> place him on V3 in Mỵ Châu’s direction. He starts moving on the next enemy move. All 4 ultimate skills are refreshed at level II.</p><p><b>Act III, the beasts ride out:</b> place 1 Hổ Phù on V4 in the feather’s direction and 1 Tượng Binh on V4 in the opposite one. They start on the next enemy move: Hổ Phù up to 2 steps, Tượng Binh 1. All 4 skills are refreshed at level III.</p>
+<h5>8. The 3 Final Rounds</h5><p>When the Fate cards run out, no new enemies come. You have <b>3 last rounds</b>, counted 1-2-3 on the depot. A round now has 4 steps, without Fate.</p><p><b>Victory:</b> the moment the board is cleared of all enemies. <b>Defeat:</b> enemies remain after 3 rounds, a commander dies or an enemy reaches the Core.</p>`],
+      ['rb8', 'Trợ giúp và từ điển ký hiệu', 'Help and Symbol Dictionary', `<p class="pg">Page 8</p><p><b>The box has 4 identical Play Aid cards</b> that sum up the 5 steps of a round and the rules for clashes and traps.</p><table><tr><th>Term</th><th>Meaning</th></tr><tr><td>V1-V4</td><td>The 4 citadel rings, V1 innermost, V4 outermost</td></tr><tr><td>Direction</td><td>1 of the 8 fixed directions on the board</td></tr><tr><td>Space</td><td>1 position on a ring in one direction</td></tr><tr><td>1 step</td><td>A 45° turn</td></tr><tr><td>Same ring</td><td>Same V1, V2, V3 or V4</td></tr><tr><td>Same direction</td><td>In line along one of the 8 directions</td></tr><tr><td>Core</td><td>Belongs to no ring and has no direction</td></tr></table>
+<h5>Symbol dictionary</h5><p><b>Enemies and pressure:</b> Black Soldier (1 space per turn), Red Cavalry (2 spaces per turn), beast Hổ Phù, beast Tượng Binh, boss Trọng Thuỷ, Crumbled Wall.</p><p><b>Stratagem cards (4 types):</b> Attack, Defense, Movement, Reactivate. The red cross means “cancelled, ignore the damage”. The red bolt means “destroy all”.</p><p><b>Gear and items:</b> commander health (gold flame), health of Trọng Thuỷ and the beasts (black flame), Command, Magic Crossbow arrow, Bamboo Spike Trap, Muddy Field Trap.</p>`]] },
+  // the pitch deck: Vietnamese slides as pages, English words from the English slides of the same deck
+  { key: 'pitch', name: 'Sales pitch', vn: '', en: '', kind: 'flip', about: '',
+    items: [
+      ['s0', 'Cổ Loa: Vòng xoay cứu rỗi', 'Cổ Loa: The Turning Citadel', `<p>Created by Team HaHa</p><p class="big">An epic co-op citadel defense game</p><p><em>A legendary crossbow alone cannot save Cổ Loa. A trail of goose feathers may decide its fate. The citadel is falling, and you are its last hope.</em></p><ul><li><b>Genre:</b> Co-op Tower Defense × 4 physically rotating Citadel Rings</li><li><b>Players:</b> 1-4 players (full Solo support)</li><li><b>Playtime:</b> 60-90 minutes across 3 escalating Acts</li><li><b>Replayability:</b> 3 difficulty levels + a Fate Deck that changes from game to game</li><li><b>Target Players:</b> Fans of Co-op Strategy, Tactical Puzzles and Tower Defense, from newcomers to experienced strategy gamers, supported by 3 difficulty levels.</li></ul>`],
+      ['s1', 'Một cơ hội viết lại đại kết cục', 'One Chance to Rewrite the Ending', `<p><b>A citadel-defense game where Cổ Loa itself becomes the tactical machine.</b></p><p>Players take the roles of <b>An Dương Vương, Cao Lỗ, Mỵ Châu</b> and <b>Kim Quy</b>, working together to rotate <b>4 physical Citadel Rings</b>, reroute enemy forces, deploy Tactics and fire the Divine Crossbow against <b>Triệu Đà’s invading armies across three Acts of siege.</b></p><p>In the legend, the <b>Divine Crossbow protected Cổ Loa</b>. But a <b>trail of goose feathers</b> led Trọng Thủy back to the citadel. The enemy prevailed. The fortress fell. The Crossbow was lost. A kingdom came to an end.</p><p class="big">In Cổ Loa: The Turning Citadel...</p><p>Players enter the story just before the fortress falls.</p><p><b>King An Dương Vương</b> holds the line. <b>Cao Lỗ</b> guards the Divine Crossbow. <b>Kim Quy</b>, the Golden Turtle spirit, reshapes the citadel. And <b>Princess Mỵ Châu</b> must turn the Goose Feather Trail once used to reveal the way to Cổ Loa into a weapon to save it.</p><p>The legend tells us how Cổ Loa fell. But if its fate were in your hands, could you rewrite the ending?</p>`],
+      ['s2', 'Thành phần', 'Components', `<ul><li>4 Rotating Citadel Rings</li><li>Resource Board</li><li>4 Hero Standees &amp; Hero Cards</li><li>5 Enemy Standees &amp; Enemy Cards: 1 Trọng Thuỷ, 2 Tượng Binh, 2 Hổ Phù</li><li>48 Tactic Cards</li><li>30 Fate Cards (10 cards per Act)</li></ul><p><b>Tokens</b></p><ul><li>1 Goose Feather</li><li>4 Hero Command Tokens</li><li>8 Divine Crossbow Arrows</li><li>25 Black Soldiers</li><li>20 Red Soldiers</li><li>2 Bamboo Spike Traps</li><li>3 Mud Trap Tokens</li><li>4 Broken Wall Tokens</li></ul><p>And the Rulebook.</p><p>Game design inspired by the Van Lang - Au Lac civilization.</p>`],
+      ['s3', 'Bộ ba chiến thuật: Tướng, Trận & Mưu', 'Three Layers of Strategy: Heroes, Battlefield & Tactics', `<p><em>You do more than wield weapons. You reshape the battlefield and turn every move into a tactical decision.</em></p><p class="big">Command the Heroes (4 Heroes)</p><p><b>An Dương Vương</b> restores Health. <b>Cao Lỗ</b> commands the Divine Crossbow. <b>Mỵ Châu</b> controls the Goose Feather. <b>Kim Quy</b> rotates the Citadel Rings.</p><p>Each Hero has a Signature Ability that can turn the battle.</p><p class="big">Reshape the Battlefield (4 Rotating Citadel Rings)</p><p>The mechanical board contains 4 physical rings, V1-V4, each rotating in 45° steps. Rotate them to reroute enemies, funnel them into Traps, or open a firing line for the Divine Crossbow.</p><p class="big">Plan your Tactics (4 Tactic types)</p><p>14 shared Tactics across <b>Attack, Defense, Movement</b> and <b>Ability Reactivation</b> are placed face-up in the <b>Tactic Pool.</b> Because every Tactic is shared, the whole team must decide: Who acts and which Tactic is worth spending now?</p>`],
+      ['s4', 'Nhịp độ trò chơi: 5 bước đánh trận', 'Game Flow: 5 Steps per Round', `<p><em>Simple rules. Maximum room for tactical decisions.</em></p><p class="big">One complete round:</p><p><b>1. Reset:</b> Refresh every Hero’s Command.</p><p><b>2. Enemy Advance:</b> All enemies already on the board move toward the Inner Citadel, following the paths printed across the Citadel Rings.</p><p><b>3. Fate:</b> Reveal a new Fate Card. New enemy forces enter from the indicated directions.</p><p><b>4. Hero Actions:</b> Each Hero has <b>1 Command</b> to take one action: Move OR Attack OR Load the Divine Crossbow OR play a Tactic OR use a Signature Ability.</p><p><b>5. End Round:</b> Each Hero currently inside the Inner Citadel restores 1 Health.</p>`],
+      ['s5', 'Ba hồi chiến đấu ngộp thở', 'Three Acts of Rising Pressure', `<p><b>The closer the end, the stronger both sides become.</b></p><p class="big">Act I: The First Assault</p><p>Infantry and Cavalry attack from multiple directions. The team learns to read and rotate the battlefield. <b>Hero Signature Abilities: Level I.</b></p><p class="big">Act II: Trọng Thuỷ enters the battle</p><p>Trọng Thủy enters at <b>V3, following the Goose Feather direction.</b> He can <b>pass through Walls.</b> Deals <b>2 damage</b> to Heroes. <b>Hero Signature Abilities upgrade to level II.</b></p><p class="big">Act III: The Full Siege</p><p><b>Hổ Phù and Tượng Binh</b>, two powerful War Beasts, enter the battle. Faster threats. Breaking walls. Pressure across multiple fronts. <b>Hero Signature Abilities upgrade to level III.</b></p><p class="big">3 Final Stand Rounds</p><p>No more enemies enter. The team has only 3 rounds to clear the battlefield.</p><p><b>Victory:</b> Clear all Infantry, Cavalry, War Beasts and Trọng Thủy from the board within the 3 Final Stand rounds.</p><p><b>Defeat:</b> The game ends immediately if: An enemy enters the Inner Citadel, <b>OR</b> any Hero runs out of Health, <b>OR</b> enemies remain after the third Final Stand round.</p>`],
+      ['s6', '3 mức thử thách, 1 cuộc chiến trọn vẹn', '3 Levels of Challenge, One Complete War', `<p class="big">Easy: Learn Cổ Loa</p><p><b>6 Fate Cards / Act</b><br>Tactic Pool: 6 → 8 → 10 cards</p><p>For first-time players. Lower pressure gives the team room to learn <b>ring rotation, Hero coordination and the Divine Crossbow.</b></p><p class="big">Standard: A Tactical Siege</p><p><b>8 Fate Cards / Act</b><br>Tactic Pool: 7 → 10 → 13 cards</p><p>Recommended experience. More enemies attack, but the team also gains more tactical options. <b>Every Command matters.</b></p><p class="big">Hard: Cổ Loa on the Brink</p><p><b>8 Fate Cards / Act</b><br>Tactic Pool: 6 → 8 → 11 cards</p><p>The same heavy enemy pressure, but with <b>fewer Tactics</b>. Designed for teams that already understand how to coordinate all 4 Heroes and control the Citadel Rings.</p><p class="big">1-4 Players: Full Solo Support</p><p><b>One player controls all 4 Heroes under exactly the same rules.</b> No Heroes are removed. No battle is shortened. The solo player coordinates <b>An Dương Vương + Cao Lỗ + Mỵ Châu + Kim Quy</b> to solve the tactical puzzle of the entire citadel.</p>`],
+      ['s7', 'Điều gì khiến Cổ Loa khác biệt?', 'What Makes Cổ Loa Different', `<p class="big">The board is not a backdrop. It is a machine.</p><ul><li>All 4 Citadel Rings can <b>rotate during battle.</b></li><li>One rotation can <b>reroute enemies → funnel them into Traps → open a firing line for the Divine Crossbow.</b></li><li>But saving one front may <b>accidentally expose another.</b></li><li>You do not simply move pieces across the battlefield. <b>You move the battlefield itself.</b></li></ul><p class="big">Teamwork is the core decision</p><ul><li>Each Hero <b>has only 1 Command / Round.</b></li><li>That single Command must be spent on: <b>Move • Attack • Load • Play a Tactic • Use a Signature Ability</b></li><li>Tactic Cards are <b>shared openly by the whole team</b>, they belong to no single player.</li></ul><p class="big">Your power grows, but time runs out</p><ul><li>All 4 Heroes’ Signature Abilities <b>upgrade from Act I → II → III.</b></li><li>At the same time: Trọng Thủy enters. Two War Beasts arrive. Enemy reinforcements grow heavier and push closer to the Inner Citadel.</li></ul>`],
+      ['s8', 'Chính truyền thuyết tạo ra luật chơi', 'The Legend Itself Becomes the Game', `<p class="big">Cổ Loa’s fortress design → 4 Rotating Citadel Rings</p><p>The distinctive shape of the ancient citadel becomes a dynamic routing system.</p><p class="big">Mỵ Châu’s goose feather trail → A Direction System</p><p>Mỵ Châu can move the Goose Feather marker, and her Signature Ability can pull enemies toward that direction. Trọng Thủy enters Cổ Loa from the very direction marked by the Goose Feather.</p><p class="big">The Divine Crossbow → A Finite Resource</p><p>Only 8 Arrows for the entire battle. The Crossbow can hold a maximum of 2 loaded Arrows and normally fires only once per round.</p><p class="big">Kim Quy, Cao Lỗ, An Dương Vương, Mỵ Châu → 4 Legendary Figures</p>`],
+      ['s9', 'Tiềm năng phát triển', 'Global Potential & Playtest Validation', `<p><b>A Vietnamese game that requires no prior knowledge of the legend</b></p><p><b>Easy to understand anywhere:</b> Players only need one intuitive objective: <b>Rotate the Citadel → Reroute the Enemy → Protect the Inner Citadel.</b></p><p class="big">The Hook</p><p><b>Rotate the citadel. Change their path.</b></p><p>Players <b>notice it</b> because the board physically rotates. They <b>want to try it</b> because of the tactical challenge. They <b>remember</b> Cổ Loa because a Vietnamese legend is told through the mechanics themselves.</p><p><b>Communication Focus</b></p><ul><li>Rotating Citadel mechanic</li><li>Tactical battlefield challenges</li></ul><p class="big">Playtest-Validated Design</p><p><b>40 Playtest Sessions • 32 Players • Tested at 1-4 Players</b></p><p><b>60-90 Minutes / Game.</b> First game: ~90 min. Experienced players: ~60-70 min.</p><p><b>Clear Difficulty Progression:</b> Easy → Standard → Hard</p><p><b>81% want to play again</b> to explore different ring rotations, new Hero combinations and a higher difficulty. Win rate: 55%.</p>`]] },
+];
+
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $ = id => document.getElementById(id), body = document.body;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rad = THREE.MathUtils.degToRad, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const QUARTER = Math.PI / 2;
+/* Pictures, models and the sound come from three packed files (built by source/pack.py), so the page is only a few files. */
+const PACK = {}, waits = {};
+const pic = n => PACK[n] ? Promise.resolve(PACK[n]) : new Promise(ok => (waits[n] ||= []).push(ok));
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+const img = (n, alt) => `<img src="${PACK[n] || BLANK}" ${PACK[n] ? '' : `data-pic="${n}"`} alt="${alt}" tabindex="0">`;
+
+/* ---------- renderer ---------- */
+const canvas = $('stage');
+let gl;
+try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('loadT').textContent = 'This browser cannot show the 3D room'; $('load').classList.add('off'); openAbout(); throw e; }
+gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.autoClear = false; gl.setClearColor(0x140604);
+const room = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .3, 260);
+const FIRES = [[-14.5,9,9.9,1.0],[14.5,9,9.9,1.0],[-17,-37,8.95,0.9],[17,-37,8.95,0.9],[6.34,3.6,28.8,0.3],[2.64,7.32,28.8,0.3],[-2.6,7.34,28.8,0.3],[-6.32,3.64,28.8,0.3],[-6.34,-1.6,28.8,0.3],[-2.64,-5.32,28.8,0.3],[2.6,-5.34,28.8,0.3],[6.32,-1.64,28.8,0.3]]; // x, y, height, size (Blender axes)
+const world = { uLevel: { value: 0 }, uTime: { value: 0 }, uFlick: { value: 1 }, uF: { value: FIRES.slice(0, 4).map(f => new THREE.Vector3(f[0], f[2] + 1.5, -f[1])) } };
+
+/* The light is baked in Blender into one picture for the room and one for the table. The shader adds the flicker of the braziers and the shine of bronze. */
+function baked(map, extra = {}, light = null, k = 1, shine = 0) {
+  const m = new THREE.MeshBasicMaterial({ map: map || null, toneMapped: false, ...extra }), lit = !!light;
+  m.userData.hot = { value: 0 };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, world, { uHot: m.userData.hot, uL: { value: light }, uK: { value: k }, uS: { value: shine } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 luv;varying vec2 vL;varying vec3 vW,vNn;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vNn=mat3(modelMatrix)*normal;vL=luv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vL;varying vec3 vW,vNn;uniform vec3 uF[4];uniform float uLevel,uFlick,uHot,uK,uS;uniform sampler2D uL;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float near=0.;for(int i=0;i<4;i++){vec3 q=vW-uF[i];near+=exp(-dot(q,q)*.006);}
+        ${lit ? `vec3 L=texture2D(uL,vL).rgb;L=L*L*uK;vec3 c=diffuseColor.rgb*L*(1.+(uFlick-1.)*(.25+near));
+        ${shine ? `vec3 N=normalize(vNn),V=normalize(cameraPosition-vW);if(dot(N,V)<0.)N=-N;float sp=0.;for(int i=0;i<4;i++){vec3 l=uF[i]-vW;float d=dot(l,l);l/=sqrt(d);sp+=pow(max(dot(N,normalize(l+V)),0.),26.)*max(dot(N,l),0.)*240./(90.+d);}
+        vec3 g=normalize(vec3(0.,19.,-60.)-vW);sp+=pow(max(dot(N,normalize(g+V)),0.),40.)*.7;c+=(diffuseColor.rgb*.85+.05)*vec3(1.,.66,.34)*sp*uS*uFlick;` : ''}` : 'vec3 c=diffuseColor.rgb*(.97+(uFlick-1.)*.5);'}
+        c=mix(c,.6+.42*(1.-exp(-(c-.6)/.42)),step(.6,c)); // soft highlights
+        diffuseColor.rgb=c*mix(vec3(.05,.03,.03),vec3(1.),uLevel)*(1.+uHot*.55);`);
+  };
+  m.customProgramCacheKey = () => 'cl' + lit + !!shine;
+  return m;
+}
+const glass = new THREE.MeshPhongMaterial({ color: 0x3a3632, specular: 0xffd9a0, shininess: 70, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide });
+{ const l = new THREE.PointLight(0xffc080, 900, 0, 2); l.position.set(-9, 20, 4); room.add(l, new THREE.AmbientLight(0xffe0b0, 1.5)); }
+
+/* ---------- loading ---------- */
+const texs = {};
+// g: a picture for a model out of Blender (its rows run the other way, and it may repeat)
+function tex(n, g = false) {
+  const id = n + (g ? '|g' : '');
+  if (!texs[id]) { const t = texs[id] = new THREE.Texture(); pic(n).then(u => { const m = new Image(); m.onload = () => { t.image = m; t.needsUpdate = true; }; m.src = u; }); if (g) { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.colorSpace = n.startsWith('l-') ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); }
+  return texs[id];
+}
+const PACK_HAS = new Set(["back1","back2","back3","backk","board","c-caolo","c-kimquy","c-mychau","c-vuong","depot","e-elephant","e-thuy","e-tiger","f-1","f-2","f-3","feather","g-b-caolo","g-b-elephant","g-b-kimquy","g-b-mychau","g-b-thuy","g-b-tiger","g-b-vuong","g-board_art","g-bowrail","g-bowwood","g-bronze","g-cd_caolo","g-cd_elephant1","g-cd_kimquy","g-cd_mychau","g-cd_thuy","g-cd_tiger1","g-cd_vuong","g-drum","g-earth","g-fletch","g-inlay","g-lacquer","g-pedestal_wood","g-sky","g-st_caolo","g-st_elephant1","g-st_kimquy","g-st_mychau","g-st_thuy","g-st_tiger1","g-st_vuong","g-steel","g-stone","g-table_wood","g-thatch","g-tk_arrow","g-tk_command_1","g-tk_feather","g-tk_feather2","g-tk_mud","g-tk_spike","g-tk_wall","g-wood","k-again","k-aid","k-allout","k-blade","k-decoy","k-divine","k-double","k-gallop","k-gear","k-heal","k-mud","k-shoot","k-spikes","k-strike","l-room","l-table","rb1","rb2","rb3","rb4","rb5","rb6","rb7","rb8","s-caolo","s-elephant","s-kimquy","s-mychau","s-thuy","s-tiger","s-vuong","s0","s1","s2","s3","s4","s5","s6","s7","s8","s9","scroll","t-arrow","t-command","t-feather","t-mud0","t-mud1","t-spike","t-used","t-wall","title"]);
+const PICS = {"b-caolo":"g-b-caolo","b-elephant":"g-b-elephant","b-kimquy":"g-b-kimquy","b-mychau":"g-b-mychau","b-thuy":"g-b-thuy","b-tiger":"g-b-tiger","b-vuong":"g-b-vuong","board_art":"g-board_art","bowrail":"g-bowrail","bowwood":"g-bowwood","bronze":"g-bronze","drum":"g-drum","earth":"g-earth","feather":"feather","fletch":"g-fletch","inlay":"g-inlay","lacquer":"g-lacquer","pedestal_wood":"g-pedestal_wood","sky":"g-sky","steel":"g-steel","stone":"g-stone","table_wood":"g-table_wood","thatch":"g-thatch","w_An Dương Vương":"g-st_vuong","w_Cao Lỗ":"g-st_caolo","w_Hồ Phù":"g-st_tiger1","w_In màu-03":"g-cd_tiger1","w_In màu-04":"g-cd_elephant1","w_In màu-05":"g-cd_thuy","w_In màu-06":"g-cd_mychau","w_In màu-08":"g-cd_vuong","w_In màu-09":"g-cd_kimquy","w_In màu-12":"g-cd_caolo","w_kho cầu vực":"depot","w_Kim Quy":"g-st_kimquy","w_Lá Kế sách mới-01":"k-strike","w_Lá Kế sách mới-02":"k-allout","w_Lá Kế sách mới-03":"k-shoot","w_Lá Kế sách mới-04":"k-divine","w_Lá Kế sách mới-05":"k-blade","w_Lá Kế sách mới-06":"k-heal","w_Lá Kế sách mới-07":"k-spikes","w_Lá Kế sách mới-08":"k-mud","w_Lá Kế sách mới-09":"k-aid","w_Lá Kế sách mới-10":"k-decoy","w_Lá Kế sách mới-11":"k-gear","w_Lá Kế sách mới-12":"k-gallop","w_Lá Kế sách mới-13":"k-again","w_Lá Kế sách mới-14":"k-double","w_MẶT SAU CARD ĐỊNH MỆNH I":"back1","w_MẶT SAU CARD ĐỊNH MỆNH II":"back2","w_MẶT SAU CARD ĐỊNH MỆNH III":"back3","w_Mỵ Châu updated":"g-st_mychau","w_Trọng Thuỷ":"g-st_thuy","w_Tượng Binh":"g-st_elephant1","w_Untitled_Artwork 56":"backk","w_Định mệnh icon-01":"g-tk_feather","w_Định mệnh icon-07":"g-tk_wall","w_Định mệnh icon-15":"g-tk_feather2","w_Định mệnh icon-17":"g-tk_command_1","w_Định mệnh icon-18":"g-tk_arrow","w_Định mệnh icon-20":"g-tk_spike","w_Định mệnh icon-21":"g-tk_mud","wood":"g-wood","back1":"back1","back2":"back2","back3":"back3","backk":"backk"}, LIGHT = {"room":2.115,"table":2.515};
+const SIZES = {"room":408049,"start":5423248,"extra":5357088}, got = {};
+self.createImageBitmap = undefined; // makes the loader read its pictures through <img>, which the page's security rules allow
+const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function pack(k) {
+  const r = await fetch(k + '.json'); if (!r.ok) throw Error(k);
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; got[k] = Math.min(SIZES[k], n); if (k !== 'extra') $('bar').style.width = 100 * ((got.room || 0) + (got.start || 0)) / (SIZES.room + SIZES.start) + '%'; }
+  const j = JSON.parse(await new Blob(parts).text());
+  for (const [n, t] of Object.entries(j.pics || {})) { PACK[n] = URL.createObjectURL(new Blob([bytes(t)], { type: 'image/avif' })); waits[n]?.forEach(f => f(PACK[n])); delete waits[n]; }
+  if (PACK['g-sky']) $('about').style.setProperty('--skyimg', `url(${PACK['g-sky']})`); document.querySelectorAll('img[data-pic]').forEach(m => { const u = PACK[m.dataset.pic]; if (u) { m.src = u; m.removeAttribute('data-pic'); } });
+  return j;
+}
+// A model is stored as differences between neighbouring numbers, split into byte rows and gzipped. This puts it back exactly.
+async function model({ gz, views }) {
+  const buf = await new Response(new Blob([bytes(gz)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), all = new Uint8Array(buf);
+  for (const [at, len, stride, size] of views) {
+    const rows = len / stride, out = new Uint8Array(len); for (let b = 0, k = at; b < stride; b++) for (let i = 0; i < rows; i++) out[i * stride + b] = all[k++];
+    const v = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[size](out.buffer), w = stride / size; for (let i = w; i < v.length; i++) v[i] += v[i - w];
+    all.set(out, at);
+  }
+  return (await new GLTFLoader().parseAsync(buf, '')).scene;
+}
+
+/* ---------- the sound of paper ---------- */
+const paper = { ctx: null, buf: null, wav: null,
+  async wake() { try { this.ctx ||= new (self.AudioContext || self.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); if (!this.buf && this.wav) { const w = this.wav; this.wav = null; this.buf = await this.ctx.decodeAudioData(w); } } catch { } },
+  // the recording has three moments: the corner lifts, the page swings over, the page lands
+  play(part, vol = 1) {
+    if (!this.buf || this.ctx.state !== 'running') return; const [at, len, slow] = { lift: [0, .068, .9], swing: [.07, .362, .62], land: [.432, .108, .95] }[part], a = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.ctx.currentTime, rate = slow * (.93 + Math.random() * .14), T = len / rate;
+    a.buffer = this.buf; a.playbackRate.value = rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (2 + Math.random() * .5), t + .004); g.gain.setValueAtTime(vol * 2.2, t + T - .012); g.gain.linearRampToValueAtTime(0, t + T); a.connect(g).connect(this.ctx.destination); a.start(t, at, len); this.last = part; } };
+
+/* one hit on the war drum, made on the spot */
+function boom() {
+  paper.wake(); const a = paper.ctx; if (!a) return; const t = a.currentTime + .02, o = a.createOscillator(), g = a.createGain(), n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .25, a.sampleRate), d = b.getChannelData(0), f = a.createBiquadFilter(), h = a.createGain();
+  o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(48, t + .28); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 1.6);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; n.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; h.gain.value = .35; n.connect(f).connect(h).connect(a.destination); n.start(t); beat = 1;
+}
+let beat = 0;
+
+/* ---------- the room ---------- */
+const partOf = n => { for (const [re, k] of [[/^(ring|pedestal)/, 'board'], [/^depot/, 'depot'], [/^(cd|st)_(vuong|mychau|caolo|kimquy)/, 'commander'], [/^(cd|st)_/, 'enemy'], [/^ks/, 'stratagem'], [/^fate/, 'fate'], [/^tk_/, 'tokens']]) if (re.test(n)) return k; return null; };
+const itemOf = n => { let m; if (m = n.match(/^(?:cd|st)_([a-z]+)/)) return (/vuong|mychau|caolo|kimquy/.test(m[1]) ? 'c-' : 'e-') + m[1]; if (m = n.match(/^ks_(\w+)/)) return 'k-' + m[1]; if (m = n.match(/^fate_(\d)/)) return 'f-' + m[1]; if (m = n.match(/^tk_([a-z]+)/)) return 't-' + m[1]; return null; };
+const pieces = [], spots = [], rings = {};
+const box3 = (a, b) => new THREE.Box3(new THREE.Vector3(...a), new THREE.Vector3(...b));
+const spot = (key, label, a, b, go) => spots.push({ key, label, b: box3(a, b), go });
+const CUT = /^(drum|inlay|feather|b-)/, SHINE = { bronze: .9, gold: 1.1, drum: .8, lacquer: .35, iron: .3, bowwood: .3, bowrail: .5, steel: .9 };
+function dress(o, light, k) {
+  o.traverse(m => { if (!m.isMesh) return; const n = m.material.name, a = m.material, g = m.geometry; if (g.attributes.uv1) { g.setAttribute('luv', g.attributes.uv1); g.deleteAttribute('uv1'); }
+    if (n === 'acrylic') { m.material = glass; m.renderOrder = 3; return; }
+    const t = PICS[n] && tex(PICS[n], true), cut = CUT.test(n) || a.transparent;
+    m.material = baked(t || null, { side: THREE.DoubleSide, alphaTest: cut ? .45 : 0, color: t ? 0xffffff : a.color }, n === 'sky' ? null : light, k, SHINE[n] || 0); if (n === 'sky') m.material.color.setScalar(1.4); });
+}
+function addRoom(g) {
+  dress(g, tex('l-room', true), LIGHT.room); room.add(g);
+  g.traverse(o => { if (o.isMesh && /^b-/.test(o.name)) { o.userData.x = o.position.x; sway.push(o); } });
+  // what you can click in the room. The first match wins, so near things come before far ones.
+  spot('table', 'Open the board game', [-6.3, 5.6, -3.6], [6.3, 8, 3.6]);
+  const D = [['b-vuong', 'c-vuong', 'An Dương Vương, the King', -1, 4.2], ['b-mychau', 'c-mychau', 'Mỵ Châu, the Princess', -1, -7.6], ['b-caolo', 'c-caolo', 'Cao Lỗ, the Crossbow Master', -1, -21], ['b-kimquy', 'c-kimquy', 'Kim Quy, the Golden Turtle', -1, -32.6], ['b-elephant', 'e-elephant', 'Tượng Binh, the War Elephant', 1, -2], ['b-thuy', 'e-thuy', 'Trọng Thuỷ, the Boss', 1, -21], ['b-tiger', 'e-tiger', 'Hổ Phù, the Tiger Beast', 1, -32.6]];
+  for (const [k, item, label, s, y] of D) spot(k, label, [s * 24 - .5, 11, -y - 4.7], [s * 24 + .5, 30, -y + 4.7], () => openPart(s < 0 ? 'commander' : 'enemy', item));
+  spot('bow', 'The Magic Crossbow', [-9.5, 2, -29.5], [10.5, 24, -21.5]);
+  spot('drum', 'Beat the war drum', [-26, 0, -32], [-12.5, 14, -22]);
+  spot('arrows', 'Eight arrows, no more', [25.5, 0, -22.6], [29.6, 10, -18.4], () => openPart('tokens', 't-arrow')); spot('arrows', 'Eight arrows, no more', [-29.4, 0, -23], [-25.6, 9, -19], () => openPart('tokens', 't-arrow'));
+  spot('chest', 'The supplies', [12.5, 0, -33], [25.5, 9, -23.5], () => openPart('depot'));
+  spot('feathers', 'A trail of goose feathers', [-12, 0, 5], [13, .3, 27]); spot('feathers', 'A trail of goose feathers', [8.5, 0, -44], [14, .3, 5]);
+  spot('gate', 'Cổ Loa, right before the fall', [-15, 1, -110], [15, 27, -46]);
+  spot('ceiling', 'About the game', [-8.4, 32, 18.6], [8.4, 34, 35.4], () => openAbout());
+}
+function addPieces(g) {
+  dress(g, tex('l-table', true), LIGHT.table); room.add(g); g.updateMatrixWorld(true);
+  for (const o of [...g.children]) { const part = partOf(o.name), r = o.name.match(/^ring_(\d)/); if (r) rings[r[1]] = o; if (o.name === 'pedestal') rings.peg = o; if (part) pieces.push({ o, part, item: itemOf(o.name), y: o.position.y, hot: 0, mats: (() => { const a = []; o.traverse(m => m.isMesh && m.material.userData.hot && a.push(m.material)); return a; })() }); }
+  // the rulebook, a closed booklet on the free corner of the table
+  const [bx, bz, br] = RULE, w = 1.12, h = w * Math.SQRT2, o = new THREE.Group(), t = tex('rb1', false), paper = c => baked(null, { color: c }), top = baked(t, { color: 0xe6d2b4 }); t.repeat.x = 2; t.offset.x = -1;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, .035, h), paper(0xb99c6a)), face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), top); body.position.y = .0175; face.rotation.x = -Math.PI / 2; face.position.y = .0365; o.add(body, face); o.name = 'rulebook'; o.position.set(bx, TABLE_TOP, bz); o.rotation.y = br; room.add(o);
+  const uv = face.geometry.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, .5 + uv.getX(k) * .5); // the page picture repeats twice across, see the flipping book
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.filter = 'blur(6px)'; x.fillStyle = 'rgba(20,6,2,.75)'; x.fillRect(12, 12, 40, 40); const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.55, h * 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sh.rotation.set(-Math.PI / 2, 0, br); sh.position.set(bx + .04, TABLE_TOP + .004, bz + .04); room.add(sh);
+  pieces.push({ o, part: 'rulebook', item: null, y: TABLE_TOP, hot: 0, mats: [top, body.material] });
+}
+const RULE = [4.02, 2.34, -.13], TABLE_TOP = 6.915;
+const sway = [];
+/* fire, embers and feathers */
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,130,1)'); g.addColorStop(.12, 'rgba(255,150,40,.75)'); g.addColorStop(.4, 'rgba(230,70,8,.2)'); g.addColorStop(1, 'rgba(120,20,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const flames = [];
+function addFire([x, y, z, k], i) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); s.position.set(x, z + (k > .5 ? 1.2 : .1), -y); s.userData.k = k > .5 ? 11 * k : 2.6; s.material.opacity = .6; room.add(s); flames.push(s); if (k < .5) return;
+  // a flame painted by the shader. It always turns to face the viewer.
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: world.uTime, l: world.uLevel, s: { value: i * 3.7 } },
+    vertexShader: 'varying vec2 v;void main(){v=uv;vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz,r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));gl_Position=projectionMatrix*viewMatrix*vec4(c+r*position.x+vec3(0.,position.y,0.),1.);}',
+    fragmentShader: `varying vec2 v;uniform float t,l,s;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fb(vec2 p){return n(p)*.55+n(p*2.1)*.28+n(p*4.3)*.17;}void main(){vec2 p=v;float y=p.y;p.x+=(fb(vec2(p.x*2.5+s,y*2.4-t*1.7))-.5)*.62*y;float d=abs(p.x-.5)*2.;float w=(.78-.72*pow(y,.8))*smoothstep(-.05,.16,y);float f=fb(vec2(p.x*5.+s,y*3.4-t*2.6));float a=smoothstep(0.,.42,w-d-(f*.62*y))*smoothstep(1.,.55,y);
+      vec3 c=mix(vec3(.85,.09,.0),vec3(1.,.42,.04),smoothstep(.05,.5,a));c=mix(c,vec3(1.,.86,.42),smoothstep(.45,1.,a*(1.15-y*.9)));gl_FragColor=vec4(c*a*l*1.15,1.);}` });
+  const h = 7.4 * k, g = new THREE.PlaneGeometry(5.6 * k, h); g.translate(0, h / 2, 0); const p = new THREE.Mesh(g, m); p.position.set(x, z - 1.3, -y); p.renderOrder = 4; p.frustumCulled = false; room.add(p);
+}
+const embers = (() => { const n = 340, a = new Float32Array(n * 3), b = new Float32Array(n); for (let i = 0; i < n; i++) { a[i * 3] = Math.random() * 60 - 30; a[i * 3 + 1] = Math.random() * 32; a[i * 3 + 2] = Math.random() * 84 - 50; b[i] = Math.random(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('r', new THREE.BufferAttribute(b, 1));
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: world.uTime, h: { value: 900 } }, vertexShader: 'attribute float r;uniform float t,h;varying float a;void main(){vec3 p=position;float s=t*(.5+r);p.y=mod(p.y+s*1.3,32.);p.x+=sin(s*.7+r*40.)*1.4;p.z+=cos(s*.5+r*70.)*1.2;a=(.45+.55*sin(t*(2.+r*5.)+r*60.))*smoothstep(32.,22.,p.y);vec4 q=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(9.,h*(.05+.07*r)/-q.z)*step(3.,-q.z);}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.45,.1)*a*smoothstep(.5,.1,d),1.);}' })); p.frustumCulled = false; room.add(p); return p; })();
+const falling = [];
+function addFeathers() { const t = tex('feather'); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.62, 1.85, 1, 6), new THREE.MeshBasicMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, color: 0xffdcb4, toneMapped: false })); const p = m.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, .16 * Math.sin((p.getY(k) / 1.85 + .5) * 2.6)); m.userData = { x: Math.sin(i * 2.4) * (9 + i), z: -16 + i * 4.3, o: i * 5.1 }; room.add(m); falling.push(m); } }
+const fall = t => falling.forEach((m, i) => { const u = m.userData, s = t * .85 + u.o, y = 26 - (s * 1.15) % 26; m.position.set(u.x + Math.sin(s * .8) * 2.2, y, u.z + Math.cos(s * .6) * 1.4); m.rotation.set(1.15 + Math.sin(s * 1.6) * .5, s * .5, Math.sin(s * .8 + 1) * .7); m.visible = view !== 'table' || Math.abs(u.x) > 7; });
+
+/* ---------- where the camera stands ---------- */
+const HOME = { pos: new THREE.Vector3(0, 18, 23), yaw: 0, pitch: rad(-14.4) };
+const TABLE = { y: 6.92, x: 0, z: 0, tilt: rad(30) };
+const look = { yaw: 0, pitch: 0, ty: 0, tp: 0 }, pan = { x: 0, z: 0, k: 1, tx: 0, tz: 0, tk: 1 };
+let view = 'load', W = 1, H = 1;
+const setView = v => { view = v; body.dataset.view = v; };
+const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+function roomPose(o) {
+  o.pos.copy(HOME.pos); o.q.setFromEuler(eul.set(clamp(HOME.pitch + look.pitch + rad(21) * THREE.MathUtils.smoothstep(Math.abs(look.yaw), .25, 1.4) * Math.cos(look.pitch), -QUARTER + .001, QUARTER - .001), HOME.yaw + look.yaw, 0));
+  const base = Math.min(74, Math.max(45, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(rad(44) / 2) / (W / H))))), turn = Math.max(Math.abs(look.yaw), Math.abs(look.pitch)) / QUARTER;
+  o.fov = lerp(base, Math.max(base, 60), THREE.MathUtils.smoothstep(turn, .12, .8)); return o; // a wider lens when looking away, so the walls read as a room
+}
+function tablePose(o) {
+  const a = W / H; o.fov = a < .8 ? 62 : 42; const t = Math.tan(rad(o.fov) / 2);
+  const d = Math.max(3.2 / t, (a < .8 ? 3 : 5.35) / (t * a)) / pan.k, cx = TABLE.x + pan.x + (a < .8 ? -2.2 / pan.k : 0), cz = TABLE.z + pan.z + (a < .8 ? .2 : .42);
+  o.pos.set(cx, TABLE.y + d * Math.cos(TABLE.tilt), cz + d * Math.sin(TABLE.tilt)); o.q.setFromEuler(eul.set(-QUARTER + TABLE.tilt, 0, 0)); return o;
+}
+const pose = () => ({ pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 30 }), now = pose(), A = pose(), B = pose();
+let fly = null;
+function go(to) {
+  closeNote(); tip(''); if (to === view || view === 'fly') return;
+  A.pos.copy(now.pos); A.q.copy(now.q); A.fov = now.fov;
+  if (to === 'table') Object.assign(pan, { x: 0, z: 0, k: 1, tx: 0, tz: 0, tk: 1 }); else Object.assign(look, { yaw: 0, pitch: 0, ty: 0, tp: 0 });
+  fly = { to, t: 0 }; setView('fly');
+  $('stage').ariaLabel = to === 'table' ? 'The table seen from above. Click a part of the game to open it.' : 'A war hall in 3D. Drag to look around, click the table to see the board game.';
+}
+const mid = new THREE.Vector3();
+function moveCam(dt) {
+  const s = 1 - Math.exp(-dt * 9);
+  look.yaw = lerp(look.yaw, look.ty, s); look.pitch = lerp(look.pitch, look.tp, s);
+  pan.x = lerp(pan.x, pan.tx, s); pan.z = lerp(pan.z, pan.tz, s); pan.k = lerp(pan.k, pan.tk, s);
+  if (fly) {
+    fly.t = calm ? 1 : Math.min(1, fly.t + dt / 2.3); const e = ease(fly.t); (fly.to === 'table' ? tablePose : roomPose)(B);
+    mid.copy(A.pos).lerp(B.pos, .5); mid.y = Math.min(A.pos.y, B.pos.y) + .4; // swoop low over the front of the room
+    now.pos.set(0, 0, 0).addScaledVector(A.pos, (1 - e) ** 2).addScaledVector(mid, 2 * e * (1 - e)).addScaledVector(B.pos, e * e);
+    now.q.slerpQuaternions(A.q, B.q, e); now.fov = lerp(A.fov, B.fov, e);
+    if (fly.t === 1) { if (fly.to === 'table') for (const p of PARTS) if (p.kind === 'card') p.items.forEach(t => PACK_HAS.has(t[0]) && tex(t[0]));
+      setView(fly.to); fly = null; hint(); }
+  } else if (view !== 'part') (view === 'table' ? tablePose : roomPose)(now);
+  $('title').classList.toggle('away', view === 'room' && Math.max(Math.abs(look.yaw), Math.abs(look.pitch)) > .12);
+  cam.position.copy(now.pos); cam.quaternion.copy(now.q); if (cam.fov !== now.fov || cam.aspect !== W / H) { cam.fov = now.fov; cam.aspect = W / H; cam.updateProjectionMatrix(); }
+  cam.updateMatrixWorld();
+}
+const touch = matchMedia('(pointer:coarse)').matches;
+function hint() { $('hint').textContent = view === 'table' ? (touch ? 'Tap a piece to open it. Drag to move over the table.' : 'Click a piece to open it') : `Drag to look around the hall. ${touch ? 'Tap' : 'Click'} the banners, the crossbow, the drum or the feathers for the story.`; }
+
+/* ---------- pointer ---------- */
+const ray = new THREE.Raycaster(), P = new THREE.Vector2(), fingers = new Map(), hitP = new THREE.Vector3();
+let press = null, hover = null, pinch = 0, mouse = null;
+function pick(x, y) {
+  P.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(P, cam);
+  if (view === 'table') { const h = ray.intersectObjects(pieces.map(p => p.o), true)[0]; if (!h) return null; const p = pieces.find(p => { let o = h.object; while (o) { if (o === p.o) return 1; o = o.parent; } }); return p && { piece: p, part: p.part, item: p.item, label: PARTS.find(q => q.key === p.part).name }; }
+  if (view === 'room') return spots.find(s => ray.ray.intersectBox(s.b, hitP)) || null;
+  return null;
+}
+function tip(t, x, y) { const e = $('tip'); e.classList.toggle('on', !!t); if (t) { e.textContent = t; e.style.transform = `translate(${clamp(x + 16, 8, W - e.offsetWidth - 8)}px,${clamp(y - 44, 8, H - 50)}px)`; } }
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); press = fingers.size === 1 ? { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, far: false } : null; pinch = 0; });
+canvas.addEventListener('pointermove', e => {
+  mouse = e.pointerType === 'touch' ? null : [e.clientX, e.clientY];
+  if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; return; }
+  if (!press) return; const dx = e.clientX - press.lx, dy = e.clientY - press.ly; press.lx = e.clientX; press.ly = e.clientY;
+  if (!press.far && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) { press.far = true; canvas.classList.add('drag'); tip(''); }
+  if (!press.far) return;
+  if (view === 'room') { const k = Math.max(.0022, rad(now.fov) / H * 1.7); look.ty = clamp(look.ty + dx * k, -QUARTER, QUARTER); look.tp = clamp(look.tp + dy * k, -QUARTER, QUARTER); }
+  else if (view === 'table') { const k = 7.4 / H / pan.k, lim = .6 + 3.6 * (pan.k - 1) + (W / H < .8 ? 5 : 0); pan.tx = clamp(pan.tx - dx * k, -lim, lim); pan.tz = clamp(pan.tz - dy * k, -Math.min(lim, 3), Math.min(lim, 3)); }
+  else if (view === 'part') show.drag(dx, dy);
+});
+const up = e => { if (view === 'part') show.end(e.type === 'pointerup'); fingers.delete(e.pointerId); canvas.classList.remove('drag'); if (press && !press.far && e.type === 'pointerup') click(e.clientX, e.clientY); press = null; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { mouse = null; tip(''); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (view === 'room' && e.deltaY < -20) return; zoom(Math.exp(-e.deltaY * .0014)); }, { passive: false });
+function zoom(f) { if (view === 'table') { pan.tk = clamp(pan.tk * f, 1, 2.6); if (pan.tk === 1) pan.tx = pan.tz = 0; } else if (view === 'part') show.zoom(f); }
+function click(x, y) {
+  if (view === 'part') return show.click(x, y);
+  const h = pick(x, y); if (!h) return closeNote();
+  if (view === 'table') openPart(h.part, h.item); else if (h.key === 'table') go('table'); else if (h.go) h.go(); else { if (h.key === 'drum') boom(); openNote(h.key); }
+}
+canvas.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (d && view === 'room') { look.ty = clamp(look.ty + d[0] * .16, -QUARTER, QUARTER); look.tp = clamp(look.tp + d[1] * .16, -QUARTER, QUARTER); e.preventDefault(); }
+  if (e.key === 'Enter' && view === 'room') go('table');
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const z = document.querySelector('.zoom'); if (z) z.remove(); else if (!$('about').hidden) closeAbout(); else if (view === 'part') closePart(); else if (!$('note').hidden) closeNote(); else if (view === 'table') go('room'); }
+  if (view === 'part' && $('about').hidden && e.key === 'ArrowLeft') show.step(-1); if (view === 'part' && $('about').hidden && e.key === 'ArrowRight') show.step(1);
+});
+
+/* ---------- one part of the game, as a 3D mockup ---------- */
+const show = (() => {
+  const sc = new THREE.Scene(), c = new THREE.PerspectiveCamera(28, 1, .1, 60), all = new THREE.Group(); sc.add(all); c.position.z = 9;
+  sc.add(new THREE.HemisphereLight(0xffe9c9, 0x40180a, 1.7)); const key = new THREE.DirectionalLight(0xfff0d8, 2.9); key.position.set(-3, 4, 7); sc.add(key);
+  const rim = new THREE.PointLight(0xff4a10, 60, 0, 2); rim.position.set(5, -2, -2.5); sc.add(rim); const rim2 = new THREE.PointLight(0xffa030, 40, 0, 2); rim2.position.set(-5, 3, -2); sc.add(rim2);
+  // blurred picture of the table behind the mockup
+  const rt = new THREE.WebGLRenderTarget(200, 112), bg = new THREE.Scene(), bc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const bm = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, k: { value: 0 } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: 'varying vec2 v;uniform sampler2D t;uniform float k;void main(){vec3 c=vec3(0.);float n=0.;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){float w=exp(-float(i*i+j*j)*.14);c+=texture2D(t,v+vec2(float(i),float(j)*1.7)*.005).rgb*w;n+=w;}gl_FragColor=vec4(c/n*mix(1.,.3,k)*(1.-.5*length(v-.5)*k),1.);\n#include <colorspace_fragment>\n}' });
+  bg.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bm));
+  let part = null, items = [], i = 0, rot = { x: 0, y: 0, tx: 0, ty: 0 }, zm = { k: 1, tk: 1, x: 0, y: 0, tx: 0, ty: 0 }, born = 0, flipped = false, snap = false;
+  const art = o => new THREE.MeshLambertMaterial(o); // printed faces: no shine, so black stays black
+  const std = (o) => new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0, ...o });
+  function rounded(w, h, r, d) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -QUARTER, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, QUARTER); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, QUARTER, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, 1.5 * Math.PI);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); const p = g.attributes.position, uv = g.attributes.uv, nn = g.attributes.normal; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getX(k) + w / 2) / w, (p.getY(k) + h / 2) / h); return [g, s]; }
+  function slab(w, h, r, d, front, back, edge) { const g = new THREE.Group(), [geo, s] = rounded(w, h, r, d); g.add(new THREE.Mesh(geo, std({ color: edge })));
+    const f = new THREE.ShapeGeometry(s, 6), p = f.attributes.position, uv = f.attributes.uv; for (let k = 0; k < p.count; k++) uv.setXY(k, (p.getX(k) + w / 2) / w, (p.getY(k) + h / 2) / h);
+    const F = new THREE.Mesh(f, art({ map: front })); F.position.z = d / 2 + .002; g.add(F); const K = new THREE.Mesh(f, typeof back === 'string' ? std({ color: back }) : art({ map: back })); K.rotation.y = Math.PI; K.position.z = -d / 2 - .002; g.add(K); return g; }
+  // cut-out boards are stacked from thin layers, so that they have an edge
+  function cutout(w, h, n, layers, th, edge) { const g = new THREE.Group(), geo = new THREE.PlaneGeometry(w, h), t = tex(n); for (let k = 0; k < layers; k++) { const front = k === layers - 1, m = new THREE.Mesh(geo, std({ map: t, alphaTest: .5, color: front ? 0xffffff : edge, side: THREE.DoubleSide })); m.position.z = (k / (layers - 1) - .5) * th; g.add(m); } return g; }
+  const make = {
+    // the citadel: Noah's four rings. Each one turns on its own.
+    board: () => { const g = new THREE.Group(), lay = new THREE.Group(); lay.rotation.x = QUARTER; g.add(lay); g.userData.rings = []; const mid = new THREE.Box3().setFromObject(rings.peg).getCenter(new THREE.Vector3()); // every tile turns on the wooden peg
+      for (let k = 1; k < 5; k++) { const src = rings[k], b = new THREE.Box3().setFromObject(src), c = b.getCenter(new THREE.Vector3()), p = new THREE.Group(), m = new THREE.Mesh(src.geometry, new THREE.MeshLambertMaterial({ map: tex(PICS.board_art, true), side: THREE.DoubleSide })); m.position.copy(src.position).sub(new THREE.Vector3(mid.x, c.y, mid.z)); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale);
+        p.add(m); p.position.y = (k - 2) * .06; p.userData = { ring: k, turn: 0, to: 0 }; lay.add(p); g.userData.rings.push(p); if (k === 1) { const s = rings.peg, w = new THREE.Mesh(s.geometry, new THREE.MeshLambertMaterial({ map: tex(PICS.pedestal_wood, true) })); w.position.copy(s.position).sub(new THREE.Vector3(mid.x, c.y, mid.z)); w.quaternion.copy(s.quaternion); w.scale.copy(s.scale); p.add(w); } } 
+      // each tile throws a soft shadow on the one below, so the peg holes read as holes
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), q = x.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, 'rgba(18,6,1,.97)'); q.addColorStop(.42, 'rgba(18,6,1,.94)'); q.addColorStop(.8, 'rgba(24,9,2,.6)'); q.addColorStop(1, 'rgba(24,9,2,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c);
+      g.userData.rings.forEach((p, j) => { if (j > 2) return; const up = new THREE.Box3().setFromObject(rings[j + 2]).getSize(new THREE.Vector3()), s = new THREE.Mesh(new THREE.RingGeometry(.123, up.x * .53, 64), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); s.rotation.x = -QUARTER; s.position.y = .0265; s.renderOrder = 1; p.add(s); }); lay.scale.setScalar(1.12); return g; },
+    depot: () => slab(5.3, 3.707, .03, .07, tex('depot'), '#2a160c', '#4a2a16'),
+    card: it => slab(2.42, 3.37, .09, .022, tex(it[0]), it[0][0] === 'f' ? tex(PICS['back' + it[0].slice(2)]) : part.key === 'stratagem' ? tex(PICS.backk) : part.back, '#d8c9a8'),
+    // a card with its standee in front of it
+    hero: it => { const g = new THREE.Group(), c = slab(2.42, 3.37, .09, .022, tex(it[0]), part.back, '#c9b790'); c.position.set(-1.3, .1, -.25); c.rotation.y = .16; g.add(c); const n = it[0].replace(/^./, 's'), a = STAND[n], h = a > 1.2 ? 1.85 : 2.75, s = new THREE.Group(), b = cutout(h * a, h, n, 11, .12, 0xd9cdb4); b.position.y = h / 2 + .03; s.add(b);
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(.72, .76, .18, 64), std({ color: 0xe6dccb, roughness: .35 })); s.add(d); s.position.set(1.32, -1.5, .35); g.add(s); return g; },
+    token: it => { const n = it[0], g = new THREE.Group();
+      if (n === 't-black' || n === 't-red') { const m = std({ color: n === 't-red' ? 0xc4121a : 0x2c2725, roughness: .24 }), q = rounded(1, 1, .05, .3)[0]; for (const [x, y, z, r] of [[-.64, -.6, 0, .1], [.66, -.62, .02, -.13], [.02, .62, 0, .24]]) { const c = new THREE.Mesh(q, m); c.position.set(x, y, z); c.rotation.z = r; g.add(c); } return g; }
+      if (n === 't-command') return slab(2.5, 2.5, .05, .2, tex('t-command'), tex('t-used'), '#8a5a34');
+      if (n === 't-arrow') return cutout(3, 3.02, 't-arrow', 9, .12, 0x6a3a1c);
+      const R = n === 't-feather' ? 1.6 : 1.3, f = n === 't-mud' ? 't-mud1' : n, k = n === 't-mud' ? 't-mud0' : n, b = new THREE.Mesh(new THREE.CylinderGeometry(R, R, .2, 80), std({ color: n === 't-feather' ? 0xc8701a : 0x9a6a3c })); b.rotation.x = QUARTER; g.add(b);
+      const c = new THREE.CircleGeometry(R - .005, 80), uv = c.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + (uv.getX(i) - .5) * .985, .5 + (uv.getY(i) - .5) * .985); const F = new THREE.Mesh(c, art({ map: tex(f) })); F.position.z = .102; const K = new THREE.Mesh(c, art({ map: tex(k) })); K.rotation.y = Math.PI; K.position.z = -.102; g.add(F, K); return g; },
+  };
+  /* The flipping book. One slide covers both pages of a spread. A turning leaf carries the right half of one slide and the left half of the next. */
+  const BH = 3.6, SEG = 28;
+  const half = (BW, side, back) => { const g = new THREE.PlaneGeometry(BW, BH, SEG, 1), p = g.attributes.position, uv = g.attributes.uv; for (let k = 0; k < p.count; k++) { const u = (p.getX(k) + BW / 2) / BW; p.setX(k, side < 0 && !back ? -u * BW : u * BW); uv.setX(k, side < 0 ? .5 - u * .5 : .5 + u * .5); } if (side < 0) g.index.array.reverse(); g.userData.s = Float32Array.from({ length: p.count }, (_, k) => Math.abs(p.getX(k)) / BW); return g; };
+  const book = (BW, soft) => {
+    const g = new THREE.Group(), page = () => art({}), L = new THREE.Mesh(half(BW, -1), page()), R = new THREE.Mesh(half(BW, 1), page()), F = new THREE.Mesh(half(BW, 1), page()), K = new THREE.Mesh(half(BW, -1, true), page());
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(BW * 2 + .16, BH + .16, .05), std({ color: 0x4a0b08 })); cover.position.z = -.15; g.add(cover); const spine = new THREE.Mesh(new THREE.PlaneGeometry(.1, BH), new THREE.MeshBasicMaterial({ color: 0x050201 })); spine.position.z = -.12; g.add(spine);
+    const stack = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.BoxGeometry(BW - .06, BH, 1), std({ color: 0xcdb58c })); m.position.x = s * (BW / 2 + .03); g.add(m); return m; });
+    const fold = new THREE.Mesh(new THREE.PlaneGeometry(.5, BH), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 1; const x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 64, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.5, 'rgba(0,0,0,.5)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 1); return new THREE.CanvasTexture(c); })() }));
+    g.add(L, R, F, K, fold); let at = 0, to = 0, a = 0, goal = 0, hold = false, late = false;                     // a: 0 = page lies right, 1 = page lies left
+    const n = () => part.items.length, map = (m, k, right) => { const pg = soft ? 2 * k + right : 0; if (soft && (pg < 1 || pg > 2 * n() - 2)) return; const t = tex(soft ? 'rb' + pg : 's' + k); if (soft) { t.repeat.x = 2; t.offset.x = -right; } const q = t.image ? t : null; late ||= !q; if (m.material.map !== q) { m.material.map = q; m.material.needsUpdate = true; } };
+    function lay() { const lo = Math.min(at, to), hi = Math.max(at, to); map(L, lo, 0); map(R, hi, 1); map(F, lo, 1); map(K, hi, 0); if (soft) { L.visible = stack[0].visible = lo > 0; R.visible = stack[1].visible = hi < n() - 1; fold.visible = lo > 0 && hi < n() - 1; cover.visible = spine.visible = false; } }
+    function bend(m, th, c, lift) { const p = m.geometry.attributes.position, s = m.geometry.userData.s; for (let k = 0; k < p.count; k++) { let x = 0, z = 0; const N = 14, d = s[k] * BW / N; for (let j = 0; j < N; j++) { const q = th + c * ((j + .5) / N * s[k] - .5); x += Math.cos(q) * d; z += Math.sin(q) * d; } p.setX(k, x); p.setZ(k, Math.max(z, 0) + lift); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+    return { g, reset(k) { at = to = k; if (soft) g.position.x = (k === 0 ? -.5 : k === n() - 1 ? .5 : 0) * BW; a = goal = 0; hold = false; lay(); }, get busy() { return at !== to; },
+      begin(k) { if (at !== to) this.finish(); if (k < 0 || k >= n() || k === at) return false; to = k; a = goal = to > at ? 0 : 1; lay(); goal = to > at ? 1 : 0; paper.play('lift'); return true; },
+      finish() { at = goal === (to > at ? 1 : 0) ? to : at; to = at; a = goal = 0; lay(); },
+      pull(q) { hold = true; a = to > at ? q : 1 - q; }, drop(yes) { hold = false; goal = (to > at) === yes ? 1 : 0; paper.play('swing', .8); return yes; },
+      frame(dt, t) { if (late) { late = false; lay(); } if (soft) g.position.x = lerp(g.position.x, (to === 0 ? -.5 : to === n() - 1 ? .5 : 0) * BW, calm ? 1 : 1 - Math.exp(-dt * 4)); const f = i / (n() - 1), z = soft ? [.008 + .035 * f, .008 + .035 * (1 - f)] : [.015 + .09 * f, .015 + .09 * (1 - f)]; stack.forEach((m, k) => { m.scale.z = z[k]; m.position.z = -.125 + z[k] / 2; }); L.position.z = -.12 + z[0]; R.position.z = -.12 + z[1]; fold.position.z = Math.max(L.position.z, R.position.z) + .012;
+        const turning = at !== to; F.visible = K.visible = turning; if (!turning) return; if (!hold) { a += Math.sign(goal - a) * Math.min(Math.abs(goal - a), calm ? 1 : dt * 1.25); if (a === goal) { paper.play('land'); this.finish(); F.visible = K.visible = false; return; } }
+        const e = hold ? a : a * a * (3 - 2 * a), th = e * Math.PI, c = Math.sin(th) * -1.15 * (to > at ? 1 : -1), lift = Math.max(L.position.z, R.position.z) + .004; bend(F, th, c, lift + .002 * (e < .5 ? 1 : -1)); bend(K, th, c, lift - .002 * (e < .5 ? 1 : -1)); } };
+  };
+  const books = { pitch: book(3.2), rulebook: book(2.546, true) }; let flipper = books.pitch;
+  make.flip = () => { flipper = books[part.key]; flipper.reset(i); if (part.key === 'pitch') part.items.forEach(t => tex(t[0])); else for (let k = 1; k < 9; k++) tex('rb' + k); return flipper.g; };
+  
+  function open(p, id) {
+    part = p; all.clear(); i = Math.max(0, p.items.findIndex(t => t[0] === id)); flipped = false; Object.assign(rot, { x: .1, y: -.5, tx: .04, ty: p.kind === 'flip' ? 0 : -.18 }); if (p.kind === 'board') Object.assign(rot, { x: -.2, y: -.9, tx: -.86, ty: .12 }); if (p.kind === 'flip') rot.tx = -.12; resetZoom(); zm.k = zm.tk; born = performance.now(); snap = true;
+    items = (p.kind === 'flip' ? [p.items[i]] : p.items).map((t, k) => { const g = new THREE.Group(), o = make[p.kind](t); g.add(o); g.userData = { o, k, flip: 0 }; all.add(g); return g; }); bm.uniforms.k.value = 0;
+  }
+  const small = () => W < 761;
+  const resetZoom = () => Object.assign(zm, { tk: 1, tx: 0, ty: 0 });
+  const cW = () => small() ? W : W - Math.min(420, W * .4), cH = () => small() ? H * .54 : H;
+  function frame(dt, t) {
+    const s = 1 - Math.exp(-dt * 7), w = cW(), h = cH(), age = calm ? 9 : (performance.now() - born) / 1000;
+    c.aspect = W / H; const need = { board: [5.4, 4.6], depot: [5.9, 4.4], card: [3.5, 4.3], hero: [6, 4.5], token: [3.9, 3.9], flip: part.key === 'rulebook' ? [5.7, 4] : [6.9, 4] }[part.kind];
+    const vis = 2 * Math.tan(rad(c.fov) / 2), dist = Math.max(need[1] / (vis * (h - (small() ? 60 : 130)) / H), need[0] / (vis * w / H)); c.setViewOffset(W, H, (W - w) / 2, (H - h) / 2, W, H);
+    zm.k = lerp(zm.k, zm.tk, s); zm.x = lerp(zm.x, zm.tx, s); zm.y = lerp(zm.y, zm.ty, s); rot.x = lerp(rot.x, rot.tx, s); rot.y = lerp(rot.y, rot.ty, s);
+    c.position.set(zm.x, zm.y, dist / zm.k); c.updateProjectionMatrix(); bm.uniforms.k.value = Math.min(1, bm.uniforms.k.value + dt * 2.5);
+    const gap = need[0] * .82;
+    items.forEach((g, k) => { const d = part.kind === 'flip' ? 0 : k - i, a = Math.abs(d), near = d === 0; g.visible = a < 4;
+      const tx = Math.sign(d) * (gap * (a ? .95 : 0) + Math.max(0, a - 1) * gap * .42), tz = near ? 0 : -1.6 - a * .7, ry = near ? 0 : -Math.sign(d) * .62, q = snap ? 1 : s;
+      g.position.x = lerp(g.position.x, tx, q); g.position.z = lerp(g.position.z, tz, q); g.position.y = near ? Math.sin(t * 1.1) * .03 - Math.max(0, 1 - age * 1.8) ** 3 * 2.4 : lerp(g.position.y, 0, s); g.rotation.y = lerp(g.rotation.y, ry, q);
+      const u = g.userData; u.flip = lerp(u.flip, near && flipped ? Math.PI : 0, s); u.o.rotation.set(near ? rot.x : lerp(u.o.rotation.x, 0, s), (near ? rot.y + (calm || zm.tk > 1.2 ? 0 : Math.sin(t * .5) * .06) : 0) + u.flip, 0);
+      if (u.o.userData.rings) { const open = lerp(.02, zm.tk > 1.2 ? .1 : .34, ease(clamp((age - .3) / 1.3, 0, 1))); u.o.userData.rings.forEach((p, j) => { const d = p.userData; d.turn = calm ? d.to : lerp(d.turn, d.to, 1 - Math.exp(-dt * 5)); p.rotation.y = d.turn; p.position.y = (j - 1.5) * open + Math.sin(Math.min(1, Math.abs(d.to - d.turn) / .785) * Math.PI) * .06; }); } });
+    if (part.kind === 'flip') { items[0].rotation.y = 0; flipper.frame(dt, t); if (zm.tk > 1.2) rot.tx = rot.ty = 0; else rot.tx = -.12; }
+    snap = false;
+  }
+  function draw() { gl.render(bg, bc); gl.clearDepth(); gl.render(sc, c); }
+  function shot() { rt.setSize(200, Math.round(200 * H / W)); gl.setRenderTarget(rt); gl.clear(); gl.render(room, cam); gl.setRenderTarget(null); }
+  return { open, frame, draw, shot, get i() { return i; }, get part() { return part; },
+    step(n) { if (!part) return; if (part.kind === 'flip') { if (flipper.begin(clamp(i + n, 0, part.items.length - 1))) { paper.play('swing'); i += n; text(); } return; } i = (i + n + items.length) % items.length; flipped = false; resetZoom(); Object.assign(rot, { tx: .04, ty: -.18 }); text(); }, flip() { if (part.kind === 'flip') { if (zm.tk > 1.2) resetZoom(); else { zm.tk = small() ? 2.6 : 1.7; zm.tx = small() ? -1.5 : -1.1; zm.ty = .5; } return; } if (part.kind === 'board') { items[0].userData.o.userData.rings.forEach((p, j) => p.userData.to -= [0, -1, 2, -1][j] * Math.PI / 4); return; } flipped = !flipped; resetZoom(); },
+    get zoomed() { return zm.tk > 1.2; }, pull: null,
+    end(ok) { const p = this.pull; this.pull = null; if (!p || !p.on) return; const yes = flipper.drop(ok && p.q > .22); if (yes) { i += p.dir; text(); } },
+    drag(dx, dy) { if (part.kind === 'flip' && zm.tk <= 1.2) { // pull a page with the pointer
+        const p = this.pull ||= { x: 0, q: 0 }; p.x += dx; if (!p.on) { if (Math.abs(p.x) < 8) return; p.dir = p.x < 0 ? 1 : -1; p.x = 0; p.on = flipper.begin(i + p.dir); if (!p.on) return this.pull = null; } p.q = clamp(-p.x * p.dir / (cW() * .75), 0, .98); flipper.pull(p.q); return; }
+      if (zm.tk > 1.2) { const k = 2 * Math.tan(rad(c.fov) / 2) * c.position.z / H; zm.tx = clamp(zm.tx - dx * k, -3.4, 3.4); zm.ty = clamp(zm.ty + dy * k, -1.9, 1.9); } else { rot.ty += dx * .009; rot.tx = clamp(rot.tx + dy * .007, -1.45, 1.1); } },
+    zoom(f) { zm.tk = clamp(zm.tk * f, .8, 5); if (zm.tk <= 1.2) zm.tx = zm.ty = 0; else rot.tx = rot.ty = 0; },
+    click(x, y) { P.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(P, c); const h = ray.intersectObjects(items.filter(g => g.visible), true)[0]; if (!h) return; let g = h.object; while (g.parent !== all) g = g.parent;
+      if (part.kind === 'flip') { if (zm.tk > 1.2) return resetZoom(); return this.step(part.key === 'rulebook' && i === 0 ? 1 : part.key === 'rulebook' && i === part.items.length - 1 ? -1 : h.point.x > 0 ? 1 : -1); }
+      const d = g.userData.k - i; if (d) return this.step(d); if (part.kind === 'board') { let q = h.object; while (q && !q.userData.ring) q = q.parent; if (q && q.userData.ring > 1) q.userData.to -= Math.PI / 4; return; } // the outer ring stays still: rulebook, page 1 if (zm.tk > 1.2) return resetZoom(); rot.ty = Math.round(rot.ty / (2 * Math.PI)) * 2 * Math.PI; rot.tx = 0;
+      zm.tk = 1.9; { zm.tx = h.point.x * .6; zm.ty = h.point.y * .6; } } };
+})();
+
+const esc = s => s.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+const STAND = { 's-thuy': .947, 's-elephant': .857, 's-tiger': .83, 's-mychau': .891, 's-caolo': .737, 's-vuong': .756, 's-kimquy': 1.388 };
+function text() {
+  const p = show.part, t = p.items[show.i], many = p.items.length > 1;
+  $('one').innerHTML = many ? `<h3>${esc(t[2])}</h3><h4 lang="vi">${esc(t[1])}</h4>${p.kind === 'flip' ? t[3] : `<p>${esc(t[3])}</p>`}${t[4] ? `<small>${t[4]}</small>` : ''}` : '';
+  $('count').textContent = `${show.i + 1} of ${p.items.length}`; for (const id of ['prev', 'next', 'count']) $(id).hidden = !many;
+  if (p.kind === 'flip') { $('prev').disabled = show.i === 0; $('next').disabled = show.i === p.items.length - 1; $('sheet').scrollTop = 0; } else $('prev').disabled = $('next').disabled = false;
+}
+let backTo = 'table';
+function openPart(key, item) {
+  const p = PARTS.find(q => q.key === key); if (!p) return; if (p.kind === 'flip') paper.wake(); if (view === 'fly') { fly.t = 1; moveCam(0); }
+  closeNote(); tip(''); if (view !== 'part') { backTo = view; show.shot(); } show.open(p, item); setView('part');
+  $('partT').textContent = p.name; $('partA').innerHTML = (p.vn && p.items.length < 2 ? `<b lang="vi">${p.vn}</b> (${p.en}). ` : '') + esc(p.about); $('facts').innerHTML = (p.facts || []).map(f => `<li>${esc(f)}</li>`).join('');
+  
+  const parts = PARTS.filter(q => q.key !== 'pitch'), n = parts[(parts.indexOf(p) + 1) % parts.length]; $('go').innerHTML = p.key === 'pitch' ? '' : `<button type="button" data-part="${n.key}">Next: ${n.name}</button>`;
+  $('flip').hidden = !['board', 'card', 'token', 'flip'].includes(p.kind); $('part').classList.toggle('pitch', p.kind === 'flip'); zoomLabel(); text(); $('part').hidden = false; $('sheet').scrollTop = 0; $('part').querySelector('.x').focus({ preventScroll: true });
+}
+function closePart() { $('part').hidden = true; setView(backTo); hint(); canvas.focus({ preventScroll: true }); }
+$('part').querySelector('.x').onclick = closePart; $('prev').onclick = () => show.step(-1); $('next').onclick = () => show.step(1); $('flip').onclick = () => { show.flip(); zoomLabel(); };
+function zoomLabel() { $('flip').textContent = show.part?.kind === 'flip' ? (show.zoomed ? 'Zoom out' : 'Zoom in') : show.part?.kind === 'board' ? 'Turn the rings' : 'Flip'; }
+
+/* ---------- the story, told by things in the hall ---------- */
+let level = 1, levelTo = 1;
+const list = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+const [mythA, mythB] = (() => { const i = GAME.myth.indexOf(' Yet during'); return [GAME.myth.slice(0, i), GAME.myth.slice(i + 1)]; })();
+const more = (part, item, label) => `<p class="go"><button type="button" data-part="${part}" data-item="${item}">${label}</button></p>`;
+const NOTES = {
+  bow: ['The Magic Crossbow', () => `<p>${mythA}</p>${more('commander', 'c-caolo', 'Meet Cao Lỗ, who fires it')}`],
+  feathers: ['A trail of goose feathers', () => `<p>${mythB}</p>${more('tokens', 't-feather', 'See the Goose Feather token')}`],
+  gate: ['A Chance to Rewrite the Grand Ending', () => `<p>${GAME.game}</p><p><b>${GAME.call}</b></p>`],
+  drum: ['Win or lose', () => `<p><b>Win conditions</b></p>${list(GAME.win)}<p><b>Loss conditions</b></p>${list(GAME.loss)}`],
+};
+function openNote(k) { const [t, f] = NOTES[k]; $('noteT').textContent = t; $('noteB').innerHTML = f(); const n = $('note'); n.hidden = true; n.offsetWidth; n.hidden = false; n.scrollTop = 0; tip(''); }
+function closeNote() { $('note').hidden = true; }
+$('note').querySelector('.x').onclick = closeNote;
+
+/* ---------- everything as text ---------- */
+$('cols').innerHTML = `<div><h3>Overview</h3><p>${GAME.overview.map(([a, b]) => `<b>${a}:</b> ${b}`).join('<br>')}</p><h3>Win conditions</h3>${list(GAME.win)}<h3>Loss conditions</h3>${list(GAME.loss)}</div>
+<div><h3>${GAME.title}</h3><p>${GAME.myth}</p><p>${GAME.game}</p><p><b>${GAME.call}</b></p></div>
+<div><h3>Components</h3>${list(['The main board (Cổ Loa citadel) with 4 separate concentric round tiles', 'Cầu Vực Depot (Kho Cầu Vực), used to store components', '4 commanders’ standees and cards', '5 enemies’ standees and cards', 'Stratagem card deck (4 attributes)', 'Fate card deck, 10 cards per act', '8 kinds of tokens', '1 rulebook'])}<p class="parts">${PARTS.filter(p => p.key !== 'pitch').map(p => `<button type="button" data-part="${p.key}">${p.name}</button>`).join('')}</p><h3>Sales pitch</h3><p>The pitch deck as a book you can flip through, with English beside each page.</p><p class="parts"><button type="button" data-part="pitch">Open the book</button></p></div>`;
+$('line').innerHTML = [['s-vuong', 'commander', 'c-vuong', 'An Dương Vương'], ['s-mychau', 'commander', 'c-mychau', 'Mỵ Châu'], ['s-caolo', 'commander', 'c-caolo', 'Cao Lỗ'], ['s-kimquy', 'commander', 'c-kimquy', 'Kim Quy'], ['s-thuy', 'enemy', 'e-thuy', 'Trọng Thuỷ'], ['s-elephant', 'enemy', 'e-elephant', 'Tượng Binh'], ['s-tiger', 'enemy', 'e-tiger', 'Hổ Phù']].map(([a, p, i, n]) => `<button type="button" data-part="${p}" data-item="${i}">${img(a, '').replace(' tabindex="0"', '')}<span>${n}</span></button>`).join('');
+$('chips').innerHTML = PARTS.filter(p => p.key !== 'pitch').map(p => `<button type="button" data-part="${p.key}">${p.name.replace(/ card(s)$/, '$1')}</button>`).join('');
+function openAbout() { $('about').hidden = false; $('about').scrollTop = 0; $('about').querySelector('.x').focus(); }
+function closeAbout() { $('about').hidden = true; }
+$('about').querySelector('.x').onclick = closeAbout; $('toAbout').onclick = openAbout; $('toPitch').onclick = () => openPart('pitch'); $('toRules').onclick = () => openPart('rulebook'); $('toTable').onclick = () => go('table'); $('toRoom').onclick = () => go('room');
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-part]'); if (b) { closeAbout(); openPart(b.dataset.part, b.dataset.item); return; }
+});
+
+/* ---------- draw loop ---------- */
+function size() { W = innerWidth; H = innerHeight; gl.setSize(W, H, false); }
+addEventListener('resize', size); size();
+let last = 0, slow = 0, seen = 0;
+function tick(ms) {
+  if (!self.STOP) requestAnimationFrame(tick); const dt = Math.min(self.STOP ? 3 : .05, (ms - last) / 1000 || .016), raw = ms - last; last = ms; const t = ms / 1000; if (!$('about').hidden) return;
+  // drop the resolution on slow machines
+  if (++seen > 60 && raw < 200) { slow = slow * .95 + raw * .05; if (slow > 30 && gl.getPixelRatio() > .8) { gl.setPixelRatio(Math.max(.8, gl.getPixelRatio() * .8)); size(); slow = 16; seen = 0; } }
+  world.uTime.value = t; level = lerp(level, levelTo, 1 - Math.exp(-dt * 3)); world.uLevel.value = level * Math.min(1, boot); if (ready && boot < 1) boot = Math.min(1, boot + dt * .6);
+  fall(calm ? 3 : t); embers.material.uniforms.h.value = H * gl.getPixelRatio(); world.uFlick.value = calm ? 1 : 1 + .09 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + .05 * Math.sin(t * 17);
+  flames.forEach((s, k) => { const f = calm ? 1 : 1 + .07 * Math.sin(t * 9 + k * 2) + .04 * Math.sin(t * 23 + k); s.scale.setScalar(s.userData.k * f * (.25 + .75 * world.uLevel.value)); });
+  if (!calm) sway.forEach((b, k) => { b.position.x = b.userData.x + Math.sin(t * .7 + k * 1.9) * .12; });
+  beat *= Math.exp(-dt * 5); room.position.y = beat > .01 ? Math.sin(t * 60) * beat * .05 : 0;
+  moveCam(dt);
+  if (mouse && !press && (view === 'room' || view === 'table')) { const h = pick(...mouse); hover = h; tip(h?.label, ...mouse); canvas.classList.toggle('hit', !!h); } else if (view === 'fly' || view === 'part' || !mouse) { hover = null; canvas.classList.remove('hit'); }
+  for (const p of pieces) { const on = hover?.part === p.part && (!p.item || p.item === hover.item || false) ? 1 : 0; p.hot = lerp(p.hot, on, 1 - Math.exp(-dt * 12)); p.o.position.y = p.y + (p.part === 'board' || p.part === 'depot' ? 0 : p.hot * .06); for (const m of p.mats) m.userData.hot.value = p.hot; }
+  gl.clear();
+  if (view === 'part') { show.frame(dt, t); show.draw(); if (show.part.kind === 'flip') zoomLabel(); } else gl.render(room, cam);
+}
+let ready = false, boot = 0;
+self.TT = { paper, go, look, pan, show, openPart, openNote, tick, room, pieces, spots, cam, get view() { return view; }, set boot(v) { boot = v; } };
+try {
+  const [r, p] = await Promise.all([pack('room').then(j => model(j.room)), pack('start').then(j => model(j.pieces))]); addRoom(r); addPieces(p); FIRES.forEach(addFire); addFeathers(); roomPose(now); setView('room'); hint(); gl.compile(room, cam); ready = true; $('load').classList.add('off'); setTimeout(() => $('load').remove(), 1500); requestAnimationFrame(tick);
+  pack('extra').then(j => { paper.wav = bytes(j.sound).buffer; if (show.part?.kind === 'flip') paper.wake(); }).catch(console.error); for (const p of PARTS) p.items.forEach(t => PACK_HAS.has(t[0]) && tex(t[0])); for (const n of ['t-mud0', 't-mud1', 't-used', 'depot']) tex(n);
+} catch (e) { console.error(e); $('loadT').textContent = 'The hall did not load. Here is the game in words.'; setTimeout(() => { $('load').remove(); setView('room'); openAbout(); }, 1200); }
+
+</script>
+</body>
+</html>

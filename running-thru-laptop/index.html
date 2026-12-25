@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running thru the laptop screen</title>
+<meta name="description" content="Portfolio project page for Running thru the laptop screen, an experimental 9 second Blender animation. Scroll to run from a messy desk into a laptop, down a picture gallery and through a blue door, then race the film by tapping left and right. Hand-drawn 3D look in red, yellow, tan and blue.">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+
+<section id="run" aria-label="The film. Scroll to run through it">
+  <div class="view" id="view">
+    <div class="film" id="film">
+      <video id="vid" muted playsinline preload="none" poster="img/desk.webp" aria-label="A run across a desk, into a laptop screen, down a gallery and through a blue door"></video>
+      <img id="sea" src="img/sea.webp" alt="">
+      <i id="white"></i>
+      <span class="say" id="say">Come on in!</span>
+    </div>
+    <div class="title" id="title">
+      <h1>Running thru <span>the laptop screen</span></h1>
+      <p id="hint" role="status">Scroll to run</p>
+    </div>
+    <div class="caps" id="caps" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="what">
+  <h2>What was that?</h2>
+  <p>Just an experiment, made in Blender. I don’t really know what to say about it, so I’ll let you run it again.</p>
+</section>
+
+<section id="race">
+  <div class="head">
+    <h2>Can you outrun the film?</h2>
+    <p>It takes 9.1 seconds to get from the desk to the other side of the door. Tap the two feet in turn: left, right, left, right. The arrow keys work too.</p>
+  </div>
+  <div class="lap" id="lap">
+    <div class="lid">
+      <div class="scr"><video id="rv" muted playsinline preload="none" poster="img/desk.webp" aria-label="The film, on a laptop"></video>
+        <p class="res" id="res" role="status" hidden></p></div>
+    </div>
+    <div class="base">
+      <div class="keys" id="keys" aria-hidden="true"></div>
+      <div class="big">
+        <button class="foot" id="fl" type="button" aria-label="Left foot"><svg viewBox="0 0 60 84" aria-hidden="true"><path d="M30 6C14 6 9 22 13 37c2 9 6 13 5 22-1 11 4 19 12 19s14-8 12-20c-1-9 5-14 6-25C50 18 44 6 30 6Z"/><path class="l" d="M20 52c7 3 15 3 21 0M17 24c8-3 18-3 28 1M16 34c9-2 19-2 28 0"/></svg><span>Left</span></button>
+        <div class="pad"><b id="clock">0.0 s</b><button class="btn" id="play" type="button">Just play it</button></div>
+        <button class="foot" id="fr" type="button" aria-label="Right foot"><svg viewBox="0 0 60 84" aria-hidden="true"><g transform="matrix(-1 0 0 1 60 0)"><path d="M30 6C14 6 9 22 13 37c2 9 6 13 5 22-1 11 4 19 12 19s14-8 12-20c-1-9 5-14 6-25C50 18 44 6 30 6Z"/><path class="l" d="M20 52c7 3 15 3 21 0M17 24c8-3 18-3 28 1M16 34c9-2 19-2 28 0"/></g></svg><span>Right</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="wall">
+  <div class="head">
+    <h2>Things you ran past</h2>
+    <p>Pick a picture to go back to that spot.</p>
+  </div>
+  <div class="hang" id="hang"></div>
+</section>
+
+<section id="exit">
+  <h2>One more door</h2>
+  <button id="door" type="button" aria-label="Open the door and run again from the start">
+    <span class="room"><img src="img/desk.webp" width="1920" height="1080" alt=""></span>
+    <span class="leaf"><i></i><b>Run again</b></span>
+  </button>
+</section>
+</main>
+<script src="../about/about.js" data-project="running-thru-laptop"></script>
+
+<script src="page.js"></script>
+</body>
+</html>
