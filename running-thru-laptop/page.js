@@ -104,7 +104,7 @@ const HANG=[
  ['M200 14 388 200 206 388 12 196Z',400,400,[-34,-119,900,506],'#1f5fd0',48,'A big hello','hello'],
  ['M12 10 288 18 280 432 18 424Z',300,440,[-58,-14,840,472],'#f0325f',147,'The pink house','house'],
  ['M200 366C90 290 14 214 16 122 18 46 74 14 120 16c42 2 68 26 82 62 12-36 42-62 82-62 52 0 100 40 100 108 0 92-82 168-184 242Z',400,380,[-6,-6,740,416],'#e2182c',178,'The right wall','heart'],
- ['M10 16 634 6 628 352 16 360Z',640,366,[-10,-10,670,377],'#f0a51e',120,'The market','market']];
+ ['M10 16 634 6 628 352 16 360Z',640,366,[-10,-10,670,377],'#f0a51e',120,'The benches','market']];
 $('hang').innerHTML=HANG.map(([d,w,h,[x,y,pw,ph],c,f,t,im],i)=>`<button type="button" data-f="${f}"><svg viewBox="0 -46 ${w} ${h+46}" aria-hidden="true"><clipPath id="c${i}"><path d="${d}"/></clipPath><path d="${d}" transform="translate(12 14)" fill="#c08a4a"/><g fill="#fff" stroke="#17100d"><path d="M${w*.36-12}-44h24l-7 34h-10z"/><path d="M${w*.64-12}-44h24l-7 34h-10z"/></g><image href="img/${im}.webp" x="${x}" y="${y}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${i})"/><path d="${d}" fill="none" stroke="#17100d" stroke-width="26" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="24" stroke-linejoin="round"/></svg><span>${t}</span></button>`).join('');
 $('hang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)spot(+b.dataset.f)});
 

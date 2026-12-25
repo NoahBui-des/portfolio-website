@@ -10,18 +10,18 @@ const CONTEST = "Made for [Road to Essen 2026](https://www.facebook.com/roadtoes
 const PROJECTS = {
   "than-trung": {
     what: CONTEST.replace("TOP", "[top 20](https://www.facebook.com/share/p/1A4QkCQiWC/)"),
-    role: "In a team of two, I drew the illustrations and designed the altar board, cards, tokens and rulebook.",
+    role: "In a team of two, I drew the illustrations and designed the game components including the altar board, Spirit market board, cards, tokens and rulebook, and the sales pitch slide.",
     apps: ["Illustrator", "Photoshop", "Procreate"]
   },
   "co-loa": {
     what: CONTEST.replace("TOP", "top 20"),
-    role: "I drew the illustrations and designed the rotating citadel board, cards, standees, tokens and rulebook.",
+    role: "I drew the illustrations and designed the game components including the rotating citadel board, cards, standees, tokens and rulebook, and the sales pitch slide",
     apps: ["Illustrator", "Photoshop", "Procreate"],
     note: "Claude helped build the 3D room and environment around the table."
   },
   "xuyen-viet": {
     what: CONTEST.replace("TOP", "top 20"),
-    role: "I drew the illustrations and designed the four card sets, the box and the rulebook.",
+    role: "I drew the illustrations and designed the cards, the rulebook and the sales pitch slide.",
     apps: ["Illustrator", "Photoshop", "Procreate"],
     note: "Claude helped build the 3D room and environment around the table."
   },
@@ -57,7 +57,7 @@ const PROJECTS = {
     apps: ["Illustrator", "Photoshop"]
   },
   "merch-store": {
-    what: "Merch designed for university events and as gifts for friends, gathered in one little shop.",
+    what: "Merch designed for university events and as gifts for friends, gathered in one little shop. Designed with love.",
     apps: ["Illustrator", "Photoshop", "Blender"]
   },
   "my-room": {
@@ -66,15 +66,16 @@ const PROJECTS = {
   },
   "flower-on-field": {
     what: "A personal experiment with light and movement in 3D.",
-    apps: ["Blender", "After Effects"]
+    apps: ["Blender", "Feather 3D"]
   },
   "running-thru-laptop": {
     what: "A personal experiment: one 9-second camera run, animated in 3D.",
-    apps: ["Blender"]
+    apps: ["Blender", "Feather 3D"]
   }
 };
 
 const LOGOS = {
+    "Feather 3D": '<img src="../about/feather.png" alt="">',
   "Procreate": "<img src=\"data:image/webp;base64,UklGRlQMAABXRUJQVlA4WAoAAAAQAAAAiQAAiQAAQUxQSCgDAAABoGNtm+o4+uqvSJ3JzIyRtZCmyFqA1Nswe3gEMwsw5N2RmZmtc8zMdsSg7P71fwOChluVOiImAJPovAOAOaXhypbm3omj56/ebN26PaNvtW5ePX90Ym9zS2W4NAcAnHeYhuIBLC/XTr1oM5fbL07VyssBeJkq54H51YOf2dFC7ho7fj5YmQ94NyUeWP3ra5JBNRhz2YJqIPn619WAnzznUdz5ngxqzHnTQL7fWYR3kyTA6ANSjVE0JR+MAjIpgoE6qcZompK1AcgkeCw5QQuMajCeWALfl8fGe8wY3Yz3NsL3Idj4jMoIK59tgPQkWHSfyigr7y+C9OCkcJoZI53xdEFcN48GM0Y7YwO+i2CQavEy5SCkg3PFxwyMeODjonP/E+ykMurKHRAAghWfzOIW7NMKyP9+pTLyyl8hEMx9ZxY7s3dzIR5VBkY/sArvcNg0fmqH4LDsCy1+xi/LgDIDEzCwDNSpKaCswZ1iSIHAk27Oi1R4MafUpqWAsb1p2JiINjRGSwPj2FaGNAjc8lc6NPenw76JdBg/mg5Hz6XD2cvpcOl6OlxrpUPrVjrcuv3Dfz/8l2O3EqKVDq3r6XDtcjpcOpcOZ4+mw5GJdBjflw77/k6H5tZ02DJGSwPj2LAxEW2o1KalgLG9ac4LhhQIfDHHnUqFkw51agooa0CZIQUCy8CyL7T4Gb8sg8Nh0/ipHYLzqDLEL7AKL5j7zix2Zu/mQiD4lRo75a8QQLDik1ncgn1a8T8IdlLjptwBAQDnZj1miFngo6Jz/4NgkGrxMrVBCDp7NJjFK2MdHl2dFE4zi1XG0wVx3SBYdJ8aJ+X9RRD0KtjwjBoj5bMNEPTusfEes/hkvLcRHv16LDlBC3EJxhNL4dG/YKBGqsXDlKwVIJhMAUYfkGpxMCUfjAKCyXUexZ3vyaCWd6aBfL+zCO8w6R5Y/ctrkkE1WD5ZUA0kX/+yGvCYSueB+ZWDn9nRQu4aO34+UJkPeIcpFg9g+ebaqRdt5nL7xana5uUAvGAaOu8AYG5pqLKluWf86LkrN1u3Znjr5pVzR8f3NLdUhkpzAcB5h0kEVlA4IAYJAADQKQCdASqKAIoAPikUh0KhoQn9mlwMAUJQULZCHvQJW9S/Jn8gPmBpj9F+6n5O8oqa30y93f3n3M9p383f5D3AP0T/vH5LdpnzD/yz+kf7z/D+8t6Kv8p6gH9m/zfWEegB+x3pafsr8F/7Kf9z/T/Ad/N/67/w/z00TX+9dnv9y6Xz0jKlpN8Tu//eJfzP/GcF1knvXtSBVjjd9A/O99M+wT+sXpgezr0hP2AJ/HYtuS5stBAcmHyHorpBaVp2t83+EvGTAJ7A8sKPWvrrll1TgQtqxXaqkY+RI+3r6jU74X87/+j2uu7qMIyD4tkfK/qnMCTZ/5zwt2r7g9aRSlgke8S8R/gyCGw0Q0BfAQUeKGxvpZ3rPK/yzP1Qa++YZsaHVDCYHIVPsD7XdtlZdq+sOcJL+hLG8rq5aU+wYSbo8m5ITv4wH4ycQeYGE9FdQmkJ2wT4IcIAAP7/1f4VdlAn+uLwWvLSwwtQSbX90dYTZe/96t8RKecRWNzsqkd7l1b5sLpJBdbdhbyAXqlSSkTI9U9AFM733+YUGbrg6vUCBh8hLvD1bjmPxLvTit+U60j80He86Cym1OBVJeRBpEYUB+UC32SMhbLJhsIaRe+t1qV4tHg+jwfGuUGRqnBPah/7IS6tNQgzP/3B3euB/9ni5Nos49j2AY/7gml55Giab97/I8uX0/iIB8C8cZDs8xEZsBURKnFu47XI2sWB+RiX9um0L8ZPc8pxFEWrV4cmLWwQcJIFMvJdeec6XHADp3vJ1258h0TgpWapNUgT5KNZBwryNeGl2WXqZLag5GXsBF9tzlBcrLn2f2z42nm1095yn/3PdQqoOhwSMy51vGWPo4QjQj9ZMEZf240R3ZbSaXHhjF5WmsOISzxriEdhqyUOeY4FBUhCEDE9h2Ar8OpS3ewjVSOJ8nljBROkRYaM1XTIZwNfdfjOHuXPDa07sdpX/YtQD8rernl22tSQjJgPWLVDjst4Bu722LX4wVA3b2XwyRWUDXor4Q+9y/rz2+cMEMpdGTSQhAgw2jw/twStnSZYBDYdAeO9Kjp81FqHAbznVBz0CQe3icvqSgVJ7fsqZc6yddOOTZjeLSxC4y3H8TcVA7mXOM80Qnx1KlDzRzyIbyaFHpZZLDz7ujK8vUiAEvvj7p2a2ZwGHQt680c6vzpCLdzUSSuE6NBEfrWJb0I8fhm6zedQbs4+CL9CcivRDAF/DsmG88Sgn29qsM/J6N5BJ7KsrY1tbqiIWdBbsuG09PAfkXbNJ7e/kzUGNajr6XzzrvLURVlwOsq4XpufIDElA6MtOBZXvCS1no1eBAN8ZrZsmbhTHe44fl6fQB2VRibh3of8EU07E6gng5PCEyhI7Zvsy2UFLIoOxsRZwrKdpj/JKyr55csJ3agbf8EHEO74/iTYYhiN6EmxGU8SbALsAwoxf+Uz+Gs/zRKa3U9JkSYEApH+7BDk9qzVrtANwEa3VBAPPJ+/wy+e68DsK0EUMXLyJ60j04uzKSEHcDRnRggD7lJxwCPHsuPrWPdDXxqNUkwA6YGhGoCfLwEXBJIEuZq1bCVboMnGxJOrZfs/qMwtJdIMoLdvi6hWQvf5g8dj7JmmL6hnFyhCEZUR1gc+yB/k4mmJpGt6DLOKFsN1MPndBU+8NuceJytNLJ8UJNsMAeeIh9Q6etRxAl7+kZlemxDQVkvlr+NJIixWqh4dpexcSRheFmPislxJ9nGbGacMgakxNRcZ3qA0epRu7Qhv+3lAbBEP/gKZEWME4pNx/TnVQXhhJCJNErVs5Y24NxR1e8fnu/iDyQH44Ft2PQ5xOdRVuMXIZyxkF5r1XPWX05bH1LwikyTUPqkVl+jEFg6Q9h/XYMUdErJf9CeHi/MwyGSxIcmI5yySy08O4dnF0HxDZU4ulbx4Ra8tE3gJ2iRu4frBqLx0Ir5eOASZRxAAwBsRU3bSnF0acRnl0NQNkIfpRdafshtsBrzbnpR4bOsjfBt89JcOFzl1lSA2SojzEaJlT+nWhS3j4BVlddQbOsHdE8TPs96HaEQ8mlQ+0IjsXTmvF54S13VpzGKDgLNsVwvii198wEER6mzzTiwOi51lR15ySBsQpN/HYQs4zuJMkXOusyhWLgCORMIJ5y9V1hem9taPQiY4lh/M+k0IYR66DZHP57WUVVEAmVBEzfAXgWdRl6uQgsD6ztuVxuOLpNotRoERmYubH0ph7ooQ1HZ5h3qb+qbmmsDR8F2gVm37hqQzOkiU33Pa5Tv5ZJIRAeg1lMfr6Hd7JMmyEAaPOel/ykmoNMBRRhCj7FYbBYW7xd4iab5c5IyEKlRIKZPgyEkPgTFKvq1xaRnTiFv0P4kXjfbvAPLIbN/uXyY4lvHgu4NP/8Cc10CA3PbQW/IVPOhCfYVJuFHsUGQMzfK4fQissa4APK9z/9jxnD3OIRKCNVaO6pnKpxM/YoJCDeAxYzanXZ/V+7uzjN/K0uttr7KDiK0BkuL4rReFneLLlxH0IBhVepBJ+fPGtD9w33nWDXUysPWfhmvDIGYEH4+mXgJoGDlr4YDeIlfkElTUyoCSjAqNfod5c2M/ON+N6qShbas7fBNHPsftz8TUNr/1X8gs3E8+//2Z9a6BYP/t71RCERC8yCvLfyrogOamG2is+Z/+Vf5BQ9SLYkzOLegx+IdCl3g7bRbegH668X5sUWzfbzMN32iFaNnEgd8zCI4CvgH6NhoTK8B25WQfmQSHubryHxgZyMiLYaZlCR1c8MEPZ/84awXUGZqut/Z+H/E77ABt/k/0uFuTOP72KIeHK+qgy6FKspcABDrG1uSAtrPCfYCv49NgCgXF+yhv+D6f7otr3TxYUdUh3mfPMAN8xX9nGBz5RZ9DE/HWii8xIDfw1bGPVzTT7LClOtuESL9eCAMT8XdC4sqffvySXCApA8FPQAXfqt3wcVXJtigV20ohQtJZE4knJOEyChBY9CNMuOMmrX7Et+Te+m0T4fr/54EUNg/f78jykI1XKCDP54tjIxc6Q8T7+g8QS05KORh+HkN+NLi3Uh+3ob3FfxrpmQ/FXzWXB+orfRI8JI86uqoAAAA=\" alt=\"\">",
   "Illustrator": "<svg viewBox=\"0 0 256 250\" aria-hidden=\"true\"><rect width=\"256\" height=\"249.6\" fill=\"#300\" rx=\"42.5\"/><path fill=\"#ff9a00\" d=\"M124.054 149.79h-39.67l-8.072 25.073a2.02 2.02 0 0 1-2.061 1.546H54.158q-1.718 0-1.202-1.89l34.347-98.918q.515-1.545 1.03-3.52c.45-2.292.68-4.62.687-6.955a1.063 1.063 0 0 1 1.202-1.203h27.306q1.2 0 1.374.86l38.983 109.908q.515 1.72-1.03 1.718h-22.326a1.59 1.59 0 0 1-1.717-1.202zm-33.488-21.638H117.7l-.387-1.277l-.621-2.022l-.443-1.42l-.707-2.236l-1.503-4.707l-1.322-4.173l-3.433-10.87a334 334 0 0 1-2.46-8.138l-.628-2.21l-.734-2.613l-1.12-4.05l-.21-.763h-.171a139 139 0 0 1-3.136 12.23l-2.548 8.196l-1.402 4.528l-1.415 4.584q-.383 1.242-.765 2.456l-.76 2.398l-.756 2.342l-.752 2.284l-.748 2.227q-.372 1.1-.743 2.17zm90.501-46.025a12.46 12.46 0 0 1-9.445-3.778a13.6 13.6 0 0 1-3.607-9.789a12.6 12.6 0 0 1 3.864-9.53a13.27 13.27 0 0 1 9.165-3.697l.366.004q6.183 0 9.704 3.692a13.26 13.26 0 0 1 3.52 9.531a13.4 13.4 0 0 1-3.692 9.79a13.18 13.18 0 0 1-9.508 3.79zm-11.85 92.564V92.603q-.001-1.546 1.374-1.546h21.124q1.373 0 1.374 1.546v82.088q0 1.72-1.374 1.718h-20.952q-1.464 0-1.541-1.542z\"/></svg>",
   "Photoshop": "<svg viewBox=\"0 0 256 250\" aria-hidden=\"true\"><rect width=\"256\" height=\"249.6\" fill=\"#001e36\" rx=\"42.5\"/><path fill=\"#31a8ff\" d=\"M57.644 175.035V65.297q0-1.201 1.031-1.202l1.087-.003l1.858-.02l2.582-.051l8.65-.183l9.275-.172q4.893-.085 9.702-.086q13.05 0 21.982 3.263a38.1 38.1 0 0 1 14.34 8.758a33.6 33.6 0 0 1 7.814 12.108a40.2 40.2 0 0 1 2.405 13.824q0 13.741-6.355 22.669a35.9 35.9 0 0 1-16.6 12.756l-.573.21c-6.973 2.601-14.695 3.541-23.164 3.6l-1.316.004l-1.953-.01l-.985-.014l-1.098-.026l-.662-.026l-.402-.021l-.989-.036l-1.209-.025l-1.82-.013l-.405-.001v34.263a1.366 1.366 0 0 1-1.546 1.546H58.847q-1.204.001-1.203-1.374M80.84 84.703v35.792q2.23.173 4.12.172h5.668a40.3 40.3 0 0 0 11.533-1.727l.746-.233a18.5 18.5 0 0 0 8.759-5.668q3.228-3.807 3.344-10.492l.005-.499c.09-3.322-.774-6.6-2.491-9.445a16 16 0 0 0-7.47-6.097a31.8 31.8 0 0 0-12.537-2.146l-2.178.006l-1.374.012l-1.311.017l-1.85.036l-1.35.038l-.701.026l-.937.044l-.798.049l-.455.036l-.393.038l-.173.02zm123.93 29.284a40.2 40.2 0 0 0-9.458-3.442l-.76-.164a54.3 54.3 0 0 0-11.009-1.363l-.926-.011a22.2 22.2 0 0 0-6.44.773a5.8 5.8 0 0 0-3.35 2.146a5.4 5.4 0 0 0-.858 2.92a4.56 4.56 0 0 0 1.03 2.747a11.7 11.7 0 0 0 3.235 2.637l.372.197a72 72 0 0 0 7.556 3.52a75 75 0 0 1 16.4 7.814a24.94 24.94 0 0 1 8.416 8.845a23.6 23.6 0 0 1 2.49 10.99a24.7 24.7 0 0 1-4.122 14.169a27.1 27.1 0 0 1-11.936 9.53q-7.556 3.32-18.557 3.432l-.762.004a70 70 0 0 1-13.556-1.188l-.956-.186a46.3 46.3 0 0 1-10.905-3.435a2.22 2.22 0 0 1-1.202-1.89v-18.718a1.01 1.01 0 0 1 .43-.945a.83.83 0 0 1 .944.086a45.9 45.9 0 0 0 13.223 5.238a54.5 54.5 0 0 0 12.537 1.632q6.009 0 8.844-1.546a4.86 4.86 0 0 0 2.834-4.465q0-2.23-2.576-4.293q-1.08-.864-3.097-1.88l-.643-.316l-.686-.323l-.36-.164l-.754-.334l-.393-.17l-.82-.344l-.427-.175l-.886-.355l-.46-.18l-.953-.367l-.997-.373a63 63 0 0 1-15.199-7.728a26.2 26.2 0 0 1-8.071-9.016a23.7 23.7 0 0 1-2.49-10.905a24.6 24.6 0 0 1 3.606-12.88c2.7-4.27 6.576-7.67 11.163-9.788q7.555-3.776 18.89-3.779a83.6 83.6 0 0 1 13.224.945a34.7 34.7 0 0 1 9.206 2.49c.473.136.854.485 1.03.945c.117.419.174.852.172 1.288v17.345c.025.41-.172.803-.515 1.03a1.66 1.66 0 0 1-1.478 0\"/></svg>",
@@ -99,7 +100,7 @@ const PLACES = {
   "piece": { intro: [".ticker", "afterend"], bg: "#e6e0fb", ink: "#1b1b1b" },
   "excellence-awards": { intro: [".ticker", "afterend"], bg: "#ffe1dd", ink: "#1b1b1b" },
   "hxnh25": { intro: ["main", "beforebegin"], bg: "#fff3a6", ink: "#111" },
-  "flower-on-field": { intro: ["#say", "afterend"], bg: "#12331a", ink: "#fbeedd" },
+  "flower-on-field": { intro: ["#hero", "beforebegin"], bg: "#12331a", ink: "#fbeedd" },
   "running-thru-laptop": { intro: ["#what", "afterend"], bg: "#f6d9ae", ink: "#1b1b1b" }
 };
 
