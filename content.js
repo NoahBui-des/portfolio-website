@@ -4,10 +4,10 @@
    Project items: "Caption|aspect ratio|image path". Ratio and path are optional.
    ============================================================ */
 const SITE = {
-  email: "berryjamjam.forwork@gmail.com",
+  email: "habuiforwork8@gmail.com",
   phone: "+84 971 561 565",
   heroCharacter: "",         // optional cut-out of your cartoon character for the header
-  resumeImage: "resume/cv-2026.png", // path to your A4 CV image, e.g. "images/cv.jpg"
+  resumeImage: "resume/cv-2026-2.png", // path to your A4 CV image, e.g. "images/cv.jpg"
   resumeDownload: "https://drive.google.com/file/d/15vFIN538WxIGW1tIdO3b2lgN_dWmy6s9/view?usp=sharing" // your CV as a PDF; the CV picture opens it
 };
 
